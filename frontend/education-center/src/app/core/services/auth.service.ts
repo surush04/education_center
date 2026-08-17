@@ -14,6 +14,7 @@ import {
   UserRole,
   normalizeUserRole
 } from '../models/auth.models';
+import { apiUrl } from '../config/api-config';
 
 const TOKEN_KEY = 'ec_token';
 const USER_KEY = 'ec_user';
@@ -22,7 +23,7 @@ const USER_KEY = 'ec_user';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly baseUrl = 'http://localhost:5080/api/auth';
+  private readonly baseUrl = apiUrl('/api/auth');
   private readonly userSubject = new BehaviorSubject<UserProfile | null>(this.loadUser());
 
   user$ = this.userSubject.asObservable();
@@ -123,7 +124,7 @@ export class AuthService {
 @Injectable({ providedIn: 'root' })
 export class TeacherAdminService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api/teachers';
+  private get baseUrl() { return apiUrl('/api/teachers'); }
 
   getTeachers() {
     return this.http.get<Teacher[]>(this.baseUrl);
@@ -151,46 +152,46 @@ export class TeacherCabinetService {
   private readonly http = inject(HttpClient);
 
   getMyGroups() {
-    return this.http.get<TeacherCabinetGroup[]>('http://localhost:5080/api/teacher/my-groups');
+    return this.http.get<TeacherCabinetGroup[]>(apiUrl('/api/teacher/my-groups'));
   }
 
   getAttendance(groupId: string, date: string) {
-    return this.http.get<GroupAttendance>(`http://localhost:5080/api/attendance?groupId=${groupId}&date=${date}`);
+    return this.http.get<GroupAttendance>(apiUrl(`/api/attendance?groupId=${groupId}&date=${date}`));
   }
 
   saveAttendance(groupId: string, date: string, items: { enrollmentId: string; status: AttendanceStatus; note?: string }[]) {
-    return this.http.post('http://localhost:5080/api/attendance', { groupId, date, items });
+    return this.http.post(apiUrl('/api/attendance'), { groupId, date, items });
   }
 
   getGroupStudents(groupId: string) {
-    return this.http.get<import('../models/course.models').GroupStudent[]>(`http://localhost:5080/api/groups/${groupId}/students`);
+    return this.http.get<import('../models/course.models').GroupStudent[]>(apiUrl(`/api/groups/${groupId}/students`));
   }
 
   addStudentToGroup(groupId: string, dto: import('../models/course.models').AddStudentToGroupRequest) {
-    return this.http.post<import('../models/course.models').GroupStudent>(`http://localhost:5080/api/groups/${groupId}/students`, dto);
+    return this.http.post<import('../models/course.models').GroupStudent>(apiUrl(`/api/groups/${groupId}/students`), dto);
   }
 
   searchStudentsForEnrollment(search: string, groupId: string) {
     return this.http.get<import('../models/course.models').StudentEnrollmentPick[]>(
-      'http://localhost:5080/api/students/for-enrollment',
+      apiUrl('/api/students/for-enrollment'),
       { params: { search, groupId } }
     );
   }
 
   getGroupJournal(groupId: string) {
-    return this.http.get<import('../models/journal.models').GroupJournal>(`http://localhost:5080/api/groups/${groupId}/journal`);
+    return this.http.get<import('../models/journal.models').GroupJournal>(apiUrl(`/api/groups/${groupId}/journal`));
   }
 
   saveJournalAttendanceCell(groupId: string, dto: import('../models/journal.models').SaveJournalAttendanceCellRequest) {
-    return this.http.post(`http://localhost:5080/api/groups/${groupId}/journal/attendance`, dto);
+    return this.http.post(apiUrl(`/api/groups/${groupId}/journal/attendance`), dto);
   }
 
   updateEnrollmentJournal(enrollmentId: string, dto: import('../models/journal.models').UpdateEnrollmentJournalRequest) {
-    return this.http.put(`http://localhost:5080/api/groups/enrollments/${enrollmentId}/journal`, dto);
+    return this.http.put(apiUrl(`/api/groups/enrollments/${enrollmentId}/journal`), dto);
   }
 
   updateGroupStudent(enrollmentId: string, dto: import('../models/student.models').UpdateGroupStudentRequest) {
-    return this.http.put(`http://localhost:5080/api/groups/enrollments/${enrollmentId}/student`, dto);
+    return this.http.put(apiUrl(`/api/groups/enrollments/${enrollmentId}/student`), dto);
   }
 }
 

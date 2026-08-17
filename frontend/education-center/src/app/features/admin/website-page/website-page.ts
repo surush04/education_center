@@ -7,6 +7,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { I18nService } from '../../../core/services/i18n.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { WebsiteService } from '../../../core/services/website.service';
+import { assetUrl } from '../../../core/config/api-config';
 
 type Tab = 'teachers' | 'courses' | 'centers' | 'settings';
 
@@ -137,7 +138,7 @@ export class WebsitePageComponent implements OnInit {
     if (!file || !this.editingTeacher) return;
     this.website.uploadPhoto(file).subscribe({
       next: res => {
-        this.teacherForm.patchValue({ photoUrl: `http://localhost:5080${res.url}` });
+        this.teacherForm.patchValue({ photoUrl: assetUrl(res.url) });
       },
       error: () => this.error = this.i18n.t('common.error')
     });

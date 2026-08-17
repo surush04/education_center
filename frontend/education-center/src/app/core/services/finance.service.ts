@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { apiUrl } from '../config/api-config';
 import {
   CreatePaymentTransaction,
   DebtSummary,
@@ -17,7 +18,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class FinanceService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api/finance';
+  private readonly baseUrl = apiUrl('/api/finance');
 
   getPaymentPeriods(filter: FinanceFilter = {}, consolidated = false): Observable<PaymentPeriod[]> {
     return this.http.get<PaymentPeriod[]>(`${this.baseUrl}/payment-periods`, { params: this.toParams(filter, consolidated) });
@@ -77,7 +78,7 @@ export class FinanceService {
 @Injectable({ providedIn: 'root' })
 export class LookupService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api';
+  private readonly baseUrl = apiUrl('/api');
 
   getStudents() {
     return this.http.get<any[]>(`${this.baseUrl}/students`);
@@ -104,6 +105,6 @@ export class DashboardService {
     let params = new HttpParams();
     if (year) params = params.set('year', year);
     if (month) params = params.set('month', month);
-    return this.http.get<FinanceDashboard>('http://localhost:5080/api/dashboard', { params });
+    return this.http.get<FinanceDashboard>(apiUrl('/api/dashboard'), { params });
   }
 }

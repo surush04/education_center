@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Course, CreateCourseRequest } from '../models/course.models';
 import { Teacher } from '../models/auth.models';
+import { apiUrl } from '../config/api-config';
 
 @Injectable({ providedIn: 'root' })
 export class CourseAdminService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api';
+  private readonly baseUrl = apiUrl('/api');
 
   getCourses() {
     return this.http.get<Course[]>(`${this.baseUrl}/coursesadmin`);

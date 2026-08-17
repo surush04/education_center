@@ -1,26 +1,26 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CustomerLead, CreateLeadRequest, ReplyLeadRequest } from '../models/lead.models';
-
-const API = 'http://localhost:5080/api/leads';
+import { apiUrl } from '../config/api-config';
 
 @Injectable({ providedIn: 'root' })
 export class LeadService {
   private readonly http = inject(HttpClient);
+  private readonly api = apiUrl('/api/leads');
 
   create(dto: CreateLeadRequest) {
-    return this.http.post<CustomerLead>(API, dto);
+    return this.http.post<CustomerLead>(this.api, dto);
   }
 
   getAll() {
-    return this.http.get<CustomerLead[]>(API);
+    return this.http.get<CustomerLead[]>(this.api);
   }
 
   getNewCount() {
-    return this.http.get<{ count: number }>(`${API}/new-count`);
+    return this.http.get<{ count: number }>(`${this.api}/new-count`);
   }
 
   reply(id: string, dto: ReplyLeadRequest) {
-    return this.http.post<CustomerLead>(`${API}/${id}/reply`, dto);
+    return this.http.post<CustomerLead>(`${this.api}/${id}/reply`, dto);
   }
 }

@@ -15,6 +15,7 @@ import {
   UpdateCredentialsRequest
 
 } from '../models/owner.models';
+import { apiUrl } from '../config/api-config';
 
 
 
@@ -24,7 +25,7 @@ export class OwnerService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = 'http://localhost:5080/api/owner';
+  private readonly baseUrl = apiUrl('/api/owner');
 
 
 

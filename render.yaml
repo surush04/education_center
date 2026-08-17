@@ -10,6 +10,8 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         value: Data Source=/data/educationcenter.db
+      - key: WEBROOT_PATH
+        value: /data/wwwroot
       - key: Jwt__Key
         sync: false
     disk:

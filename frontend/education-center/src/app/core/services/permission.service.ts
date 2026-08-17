@@ -9,11 +9,12 @@ import {
 } from '../models/permission.models';
 import { UserRole } from '../models/auth.models';
 import { AuthService } from './auth.service';
+import { apiUrl } from '../config/api-config';
 
 @Injectable({ providedIn: 'root' })
 export class PermissionApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api/permissions';
+  private readonly baseUrl = apiUrl('/api/permissions');
 
   getCatalog(): Observable<PermissionCatalog> {
     return this.http.get<PermissionCatalog>(`${this.baseUrl}/catalog`);

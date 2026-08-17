@@ -10,11 +10,12 @@ import {
   WebsiteSettings,
   WebsiteTeacher
 } from '../models/website.models';
+import { apiUrl } from '../config/api-config';
 
 @Injectable({ providedIn: 'root' })
 export class WebsiteService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5080/api/website';
+  private readonly baseUrl = apiUrl('/api/website');
 
   getTeachers() {
     return this.http.get<WebsiteTeacher[]>(`${this.baseUrl}/teachers`);
