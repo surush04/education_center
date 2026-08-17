@@ -1,0 +1,115 @@
+<div class="ec-modal-overlay" *ngIf="visible" (click)="close()"></div>
+
+<div class="ec-modal payment-modal" *ngIf="visible" (click)="$event.stopPropagation()">
+
+  <div class="ec-modal-header">
+
+    <h3>{{ 'payment.title' | t }}</h3>
+
+    <button type="button" class="ec-modal-close" (click)="close()">×</button>
+
+  </div>
+
+
+
+  <div class="ec-modal-body" *ngIf="loading && !period">{{ 'common.loading' | t }}</div>
+
+
+
+  <div class="ec-modal-body" *ngIf="period">
+
+    <div class="ec-info-grid">
+
+      <div class="item"><span>{{ 'payment.student' | t }}</span><strong>{{ period.studentName }}</strong></div>
+
+      <div class="item"><span>{{ 'payment.course' | t }}</span><strong>{{ period.courseName }}</strong></div>
+
+      <div class="item"><span>{{ 'payment.month' | t }}</span><strong>{{ period.monthLabel }}</strong></div>
+
+      <div class="item"><span>{{ 'payment.required' | t }}</span><strong>{{ period.requiredAmount | number:'1.0-0' }} TJS</strong></div>
+
+      <div class="item"><span>{{ 'payment.paid' | t }}</span><strong>{{ period.paidAmount | number:'1.0-0' }} TJS</strong></div>
+
+      <div class="item"><span>{{ 'payment.remaining' | t }}</span><strong>{{ period.remainingAmount | number:'1.0-0' }} TJS</strong></div>
+
+    </div>
+
+
+
+    <div class="tx-list" *ngIf="period.transactions.length">
+
+      <h4>{{ 'payment.history' | t }}</h4>
+
+      <div class="tx-row" *ngFor="let tx of period.transactions">
+
+        <span>{{ tx.amount | number:'1.0-0' }} TJS</span>
+
+        <span>{{ tx.paymentDate | date:'dd.MM.yyyy' }}</span>
+
+        <span>{{ tx.note || '—' }}</span>
+
+      </div>
+
+    </div>
+
+
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+
+      <label class="ec-field">
+
+        <span>{{ 'payment.amount' | t }}</span>
+
+        <input type="number" formControlName="amount" min="0.01" step="0.01" />
+
+      </label>
+
+      <label class="ec-field">
+
+        <span>{{ 'payment.date' | t }}</span>
+
+        <input type="date" formControlName="paymentDate" />
+
+      </label>
+
+      <label class="ec-field">
+
+        <span>{{ 'payment.method' | t }}</span>
+
+        <select formControlName="paymentMethod">
+
+          <option *ngFor="let method of paymentMethods" [ngValue]="method.value">{{ method.label }}</option>
+
+        </select>
+
+      </label>
+
+      <label class="ec-field">
+
+        <span>{{ 'payment.note' | t }}</span>
+
+        <textarea formControlName="note" rows="2"></textarea>
+
+      </label>
+
+      <p class="ec-error" *ngIf="error">{{ error }}</p>
+
+      <div class="ec-modal-actions">
+
+        <button type="button" class="ec-btn secondary" (click)="close()">{{ 'common.cancel' | t }}</button>
+
+        <button type="submit" class="ec-btn primary" [disabled]="form.invalid || loading || period.remainingAmount <= 0">
+
+          {{ 'payment.save' | t }}
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+

@@ -1,0 +1,84 @@
+<p class="ec-loading" *ngIf="!dashboard">{{ 'common.loading' | t }}</p>
+
+<div class="ec-kpi-grid" *ngIf="dashboard">
+  <div class="ec-kpi primary">
+    <span>{{ 'finance.kpi.expected' | t }}</span>
+    <strong>{{ dashboard.expectedThisMonth | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi success">
+    <span>{{ 'finance.kpi.collected' | t }}</span>
+    <strong>{{ dashboard.collectedThisMonth | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.outstanding' | t }}</span>
+    <strong>{{ dashboard.outstandingDebt | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi warning">
+    <span>{{ 'finance.kpi.overdue' | t }}</span>
+    <strong>{{ dashboard.overduePayments }}</strong>
+  </div>
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.studentsWithDebt' | t }}</span>
+    <strong>{{ dashboard.studentsWithDebt }}</strong>
+  </div>
+  <div class="ec-kpi success">
+    <span>{{ 'finance.kpi.newStudentsMonth' | t }}</span>
+    <strong>{{ dashboard.newStudentsThisMonth }}</strong>
+  </div>
+  <div class="ec-kpi primary">
+    <span>{{ 'finance.kpi.continuingMonth' | t }}</span>
+    <strong>{{ dashboard.continuingStudentsThisMonth }}</strong>
+  </div>
+</div>
+
+<div class="charts" *ngIf="dashboard && !compact">
+  <div class="chart-card">
+    <h4>{{ 'finance.chart.revenue' | t }}</h4>
+    <div class="bar" *ngFor="let point of dashboard.monthlyRevenue">
+      <span>{{ point.label }}</span>
+      <div class="bar-track"><div [style.width.%]="barWidth(point.amount, dashboard.monthlyRevenue)"></div></div>
+      <strong>{{ point.amount | number:'1.0-0' }}</strong>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h4>{{ 'finance.chart.expectedRevenue' | t }}</h4>
+    <div class="bar" *ngFor="let point of dashboard.monthlyExpectedRevenue">
+      <span>{{ point.label }}</span>
+      <div class="bar-track expected"><div [style.width.%]="barWidth(point.amount, dashboard.monthlyExpectedRevenue)"></div></div>
+      <strong>{{ point.amount | number:'1.0-0' }}</strong>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h4>{{ 'finance.chart.debtTrend' | t }}</h4>
+    <div class="bar" *ngFor="let point of dashboard.outstandingDebtTrend">
+      <span>{{ point.label }}</span>
+      <div class="bar-track debt"><div [style.width.%]="barWidth(point.amount, dashboard.outstandingDebtTrend)"></div></div>
+      <strong>{{ point.amount | number:'1.0-0' }}</strong>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h4>{{ 'finance.chart.newStudents' | t }}</h4>
+    <div class="bar" *ngFor="let point of dashboard.monthlyNewStudents">
+      <span>{{ point.label }}</span>
+      <div class="bar-track"><div [style.width.%]="barWidth(point.amount, dashboard.monthlyNewStudents)"></div></div>
+      <strong>{{ point.amount | number:'1.0-0' }}</strong>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h4>{{ 'finance.chart.paidVsUnpaid' | t }}</h4>
+    <div class="status-grid">
+      <div class="status-item paid">
+        <span>{{ 'finance.chart.paid' | t }}</span>
+        <strong>{{ dashboard.paidUnpaidStudents.paidStudents }}</strong>
+      </div>
+      <div class="status-item partial">
+        <span>{{ 'finance.chart.partial' | t }}</span>
+        <strong>{{ dashboard.paidUnpaidStudents.partialStudents }}</strong>
+      </div>
+      <div class="status-item unpaid">
+        <span>{{ 'finance.chart.unpaid' | t }}</span>
+        <strong>{{ dashboard.paidUnpaidStudents.unpaidStudents }}</strong>
+      </div>
+    </div>
+  </div>
+</div>

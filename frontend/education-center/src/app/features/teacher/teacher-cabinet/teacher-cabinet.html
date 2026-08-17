@@ -1,0 +1,15 @@
+<div class="page-header">
+  <h2>Курсҳои ман</h2>
+  <p>Гурӯҳро интихоб кунед ва журналро пур кунед.</p>
+</div>
+
+<div class="cards">
+  <a class="course-card" *ngFor="let group of groups" [routerLink]="['/teacher/groups', group.groupId, 'journal']">
+    <h3>{{ group.courseName }}</h3>
+    <p>{{ group.groupName }}</p>
+    <p class="schedule">{{ group.scheduleLabel }}</p>
+    <span>{{ group.studentCount }} донишҷӯ</span>
+  </a>
+</div>
+
+<p *ngIf="groups.length === 0">Ҳоло барои шумо гурӯҳ таъин нашудааст.</p>

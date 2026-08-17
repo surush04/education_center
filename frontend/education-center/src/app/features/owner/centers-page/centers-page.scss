@@ -1,0 +1,230 @@
+.owner-grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1.2fr;
+
+  gap: 1rem;
+
+}
+
+
+
+@media (max-width: 900px) {
+
+  .owner-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+}
+
+
+
+.centers-list h3,
+
+.center-detail h3 {
+
+  margin-top: 0;
+
+}
+
+
+
+.center-item {
+
+  border: 1px solid rgba(212, 175, 55, 0.2);
+
+  border-radius: 8px;
+
+  padding: 0.75rem;
+
+  margin-bottom: 0.5rem;
+
+  cursor: pointer;
+
+  transition: border-color 0.15s, background 0.15s;
+
+}
+
+
+
+.center-item:hover,
+
+.center-item.active {
+
+  border-color: #d4af37;
+
+  background: rgba(212, 175, 55, 0.08);
+
+}
+
+
+
+.center-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.enter-btn-inline {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.center-meta {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 0.75rem;
+
+  margin-top: 0.35rem;
+
+  font-size: 0.85rem;
+
+  color: #666;
+
+}
+
+
+
+.detail-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin-bottom: 1rem;
+
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.enter-btn {
+  background: #d4af37;
+  color: #0a0a0a;
+}
+
+
+
+.empty {
+
+  color: #888;
+
+  font-style: italic;
+
+}
+
+
+
+.ec-modal-backdrop {
+
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  z-index: 1000;
+
+}
+
+
+
+.ec-modal {
+
+  background: #fff;
+
+  border-radius: 10px;
+
+  padding: 1.25rem;
+
+  width: min(420px, 92vw);
+
+}
+
+
+
+.ec-modal label {
+
+  display: block;
+
+  margin-bottom: 0.75rem;
+
+}
+
+
+
+.ec-modal input {
+
+  width: 100%;
+
+  margin-top: 0.25rem;
+
+  padding: 0.5rem;
+
+  border: 1px solid #ddd;
+
+  border-radius: 6px;
+
+}
+
+
+
+.modal-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 0.5rem;
+
+  margin-top: 1rem;
+
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 6px;
+  background: #fff;
+  color: #8a7020;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+
+  &:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: #d4af37;
+  }
+}
+
+.credentials-user {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: #444;
+}
+
+

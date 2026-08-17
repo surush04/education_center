@@ -1,0 +1,75 @@
+.compact-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.35rem;
+}
+
+.compact-header p {
+  margin: 0.2rem 0 0;
+  color: #666;
+}
+
+.roles-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compact-card {
+  padding: 0.65rem 0.75rem !important;
+}
+
+.compact-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.user-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.35rem;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.user-item:hover,
+.user-item.active {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.user-item strong {
+  font-size: 0.88rem;
+}
+
+.user-item small {
+  color: #666;
+  font-size: 0.78rem;
+}
+
+.permissions-panel {
+  min-height: 200px;
+}
+
+.empty {
+  color: #888;
+  font-style: italic;
+  font-size: 0.85rem;
+}

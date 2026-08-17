@@ -1,0 +1,25 @@
+.ec-tabs {
+  margin-bottom: 0.65rem;
+}
+
+.ec-kpi-grid {
+  margin-bottom: 0.65rem;
+}
+
+.enrollment-block {
+  margin-bottom: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow);
+
+  h3 { margin: 0 0 0.25rem; font-size: 0.92rem; }
+  p { margin: 0 0 0.55rem; color: var(--ec-muted); font-size: 0.78rem; }
+}
+
+.profile-header {
+  margin-bottom: 0.65rem;
+  h2 { margin: 0 0 0.15rem; font-size: 1.05rem; }
+  p { margin: 0; color: var(--ec-muted); font-size: 0.78rem; }
+}

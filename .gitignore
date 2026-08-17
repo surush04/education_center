@@ -1,0 +1,29 @@
+# Build / dependencies
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/cache/
+
+# Database & uploads
+*.db
+*.db-shm
+*.db-wal
+**/uploads/
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.*

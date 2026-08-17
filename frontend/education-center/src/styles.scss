@@ -1,0 +1,21 @@
+@use 'styles/tokens';
+@use 'styles/layout';
+@use 'styles/ui';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+  color: var(--ec-text);
+  background: var(--ec-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+@import 'styles/modals';

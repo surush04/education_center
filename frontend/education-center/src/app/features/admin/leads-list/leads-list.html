@@ -1,0 +1,74 @@
+<div class="page-header">
+  <div>
+    <h2>{{ 'leads.title' | t }}</h2>
+    <p>{{ 'leads.subtitle' | t }}</p>
+  </div>
+  <span class="new-badge" *ngIf="newLeadsCount">{{ newLeadsCount }} {{ 'leads.newCount' | t }}</span>
+</div>
+
+<p class="ec-success page-msg" *ngIf="message">{{ message }}</p>
+<p class="ec-error page-msg" *ngIf="error && !replyTarget">{{ error }}</p>
+
+<div class="ec-card list-card">
+  <div class="ec-table-scroll">
+    <table class="ec-table">
+      <thead>
+        <tr>
+          <th>{{ 'leads.col.date' | t }}</th>
+          <th>{{ 'leads.col.name' | t }}</th>
+          <th>{{ 'leads.col.phone' | t }}</th>
+          <th>{{ 'leads.col.message' | t }}</th>
+          <th>{{ 'leads.col.status' | t }}</th>
+          <th>{{ 'leads.col.action' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of leads" [class.row-new]="isNew(l)">
+          <td>{{ l.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+          <td>
+            <strong>{{ l.fullName }}</strong>
+            <small *ngIf="l.email">{{ l.email }}</small>
+          </td>
+          <td>
+            <button type="button" class="phone-link" (click)="callPhone(l.phone)">{{ l.phone }}</button>
+          </td>
+          <td class="msg-cell">{{ l.message || '—' }}</td>
+          <td>
+            <span class="status-tag new" *ngIf="isNew(l)">{{ 'leads.statusNew' | t }}</span>
+            <span class="status-tag done" *ngIf="!isNew(l)">{{ 'leads.statusContacted' | t }}</span>
+          </td>
+          <td>
+            <button type="button" class="ec-btn primary sm" (click)="openReply(l)">
+              {{ isNew(l) ? ('leads.sendMsg' | t) : ('leads.viewMsg' | t) }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="empty" *ngIf="leads.length === 0">{{ 'leads.empty' | t }}</p>
+  </div>
+</div>
+
+<div class="ec-modal-overlay" *ngIf="replyTarget" (click)="closeReply()"></div>
+<div class="ec-modal reply-modal" *ngIf="replyTarget">
+  <div class="ec-modal-header">
+    <h3>{{ 'leads.replyTitle' | t }} — {{ replyTarget.fullName }}</h3>
+    <button type="button" class="ec-modal-close" (click)="closeReply()">×</button>
+  </div>
+  <form class="ec-modal-body" [formGroup]="replyForm" (ngSubmit)="sendReply()">
+    <div class="lead-info">
+      <p><strong>{{ 'common.phone' | t }}:</strong> {{ replyTarget.phone }}</p>
+      <p *ngIf="replyTarget.message"><strong>{{ 'leads.clientMsg' | t }}:</strong> {{ replyTarget.message }}</p>
+    </div>
+    <label class="ec-field">
+      <span>{{ 'leads.adminMsg' | t }}</span>
+      <textarea formControlName="message" rows="4" [placeholder]="'leads.msgPh' | t"></textarea>
+    </label>
+    <p class="hint">{{ 'leads.replyHint' | t }}</p>
+    <p class="ec-error" *ngIf="error">{{ error }}</p>
+    <div class="ec-modal-actions">
+      <button type="button" class="ec-btn secondary" (click)="closeReply()">{{ 'common.cancel' | t }}</button>
+      <button type="submit" class="ec-btn primary" [disabled]="replyForm.invalid">{{ 'leads.sendMsg' | t }}</button>
+    </div>
+  </form>
+</div>

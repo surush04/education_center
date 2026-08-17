@@ -1,0 +1,50 @@
+<div class="ec-kpi-grid" *ngIf="summary">
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.totalDebt' | t }}</span>
+    <strong>{{ summary.totalDebt | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi warning">
+    <span>{{ 'finance.kpi.debtors' | t }}</span>
+    <strong>{{ summary.numberOfDebtors }}</strong>
+  </div>
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.overdueDebt' | t }}</span>
+    <strong>{{ summary.overdueDebt | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi primary">
+    <span>{{ 'finance.kpi.currentDebt' | t }}</span>
+    <strong>{{ summary.currentDebt | number:'1.0-0' }} TJS</strong>
+  </div>
+</div>
+
+<div class="ec-table-scroll" *ngIf="summary?.items?.length">
+  <table class="ec-table">
+    <thead>
+      <tr>
+        <th>{{ 'finance.col.student' | t }}</th>
+        <th>{{ 'finance.col.course' | t }}</th>
+        <th>{{ 'finance.col.debt' | t }}</th>
+        <th>{{ 'finance.col.overdue' | t }}</th>
+        <th>{{ 'finance.col.current' | t }}</th>
+        <th>{{ 'finance.col.status' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of summary!.items">
+        <td>{{ item.studentName }}</td>
+        <td>{{ item.courseName }}</td>
+        <td class="debt">{{ item.debt | number:'1.0-0' }} TJS</td>
+        <td>{{ item.overdueDebt | number:'1.0-0' }} TJS</td>
+        <td>{{ item.currentDebt | number:'1.0-0' }} TJS</td>
+        <td>
+          <span class="ec-status" [ngClass]="statusClass(item.worstStatus)">
+            {{ statusLabel(item.worstStatus) }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="ec-empty" *ngIf="summary && !summary.items.length">{{ 'finance.debts.empty' | t }}</p>
+<p class="ec-loading" *ngIf="!summary">{{ 'common.loading' | t }}</p>

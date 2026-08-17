@@ -1,0 +1,71 @@
+<div class="picker">
+  <p class="transfer-hint">{{ 'enrollment.transferHint' | t }}</p>
+
+  <label class="filter-field">
+    <span>{{ 'enrollment.filter' | t }}</span>
+    <input
+      [(ngModel)]="filter"
+      [ngModelOptions]="{standalone: true}"
+      (input)="onFilterChange()"
+      [placeholder]="'enrollment.filterPh' | t"
+      [disabled]="isNewMode"
+      autocomplete="off"
+    />
+  </label>
+
+  <p class="hint" *ngIf="showTypeHint">{{ 'enrollment.typeToSearch' | t }}</p>
+  <p class="hint" *ngIf="loading">{{ 'common.loading' | t }}</p>
+  <p class="hint error" *ngIf="loadError">{{ loadError }}</p>
+
+  <div class="results" *ngIf="showResults && searchResults.length">
+    <button type="button" class="result-item" *ngFor="let s of searchResults" (click)="pickStudent(s)">
+      <strong>{{ s.fullName }}</strong>
+      <small *ngIf="s.phone">{{ s.phone }}</small>
+      <small class="course-line" *ngIf="s.activeCourseName">
+        {{ 'enrollment.currentCourse' | t }}: {{ s.activeCourseName }}
+        <ng-container *ngIf="s.activeTeacherName"> · {{ s.activeTeacherName }}</ng-container>
+      </small>
+    </button>
+  </div>
+
+  <div class="not-found" *ngIf="showNotFoundHint">
+    <span>{{ 'enrollment.notFound' | t }}</span>
+    <button type="button" class="link-btn" (click)="switchToNewStudent()">{{ 'enrollment.addAsNew' | t }}</button>
+  </div>
+
+  <div class="selected-card" *ngIf="selectedPick && !isNewMode">
+    <div class="selected-head">
+      <div>
+        <strong>{{ selectedPick.fullName }}</strong>
+        <span *ngIf="selectedPick.phone">{{ selectedPick.phone }}</span>
+      </div>
+      <button type="button" class="link-btn" (click)="clearSelection()">{{ 'enrollment.change' | t }}</button>
+    </div>
+    <p class="course-line" *ngIf="selectedPick.activeCourseName">
+      {{ 'enrollment.currentCourse' | t }}: {{ selectedPick.activeCourseName }}
+      <ng-container *ngIf="selectedPick.activeTeacherName"> · {{ selectedPick.activeTeacherName }}</ng-container>
+    </p>
+    <p class="archived-note" *ngIf="selectedPick.activeCourseIsArchived">{{ 'enrollment.archivedKeeps' | t }}</p>
+    <label class="check-row" *ngIf="selectedPick.activeEnrollmentId && !selectedPick.activeCourseIsArchived">
+      <input type="checkbox" [(ngModel)]="completePrevious" [ngModelOptions]="{standalone: true}" />
+      {{ 'enrollment.completePrev' | t }}
+    </label>
+  </div>
+
+  <div class="new-block" *ngIf="isNewMode">
+    <div class="new-head">
+      <strong>{{ 'enrollment.modeNew' | t }}</strong>
+      <button type="button" class="link-btn" (click)="cancelNewMode()">{{ 'enrollment.backToSearch' | t }}</button>
+    </div>
+    <div class="new-fields" [formGroup]="newForm">
+      <label>{{ 'students.firstName' | t }} <input formControlName="firstName" /></label>
+      <label>{{ 'students.lastName' | t }} <input formControlName="lastName" /></label>
+      <label>{{ 'students.phone' | t }} <input formControlName="phone" /></label>
+      <label>{{ 'students.email' | t }} <input formControlName="email" /></label>
+    </div>
+  </div>
+
+  <button type="button" class="new-link" *ngIf="!isNewMode && !selectedPick" (click)="switchToNewStudent()">
+    + {{ 'enrollment.addNewOption' | t }}
+  </button>
+</div>

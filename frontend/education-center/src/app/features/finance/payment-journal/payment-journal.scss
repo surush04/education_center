@@ -1,0 +1,10 @@
+@import '../finance-shared';
+
+.journal-table {
+  min-width: 900px;
+
+  th, td { text-align: center; white-space: nowrap; }
+  .sticky { text-align: left; position: sticky; background: var(--ec-surface); z-index: 2; }
+  .col-name { left: 0; min-width: 130px; }
+  .col-course { left: 130px; min-width: 140px; box-shadow: 4px 0 8px -4px rgba(20, 27, 45, 0.08); }
+}

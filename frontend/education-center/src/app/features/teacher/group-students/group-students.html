@@ -1,0 +1,44 @@
+<div class="page-header">
+  <a routerLink="/teacher">← {{ 'common.back' | t }}</a>
+  <div class="header-row">
+    <div>
+      <h2>{{ 'students.title' | t }}</h2>
+      <p>{{ 'enrollment.addBtn' | t }}</p>
+    </div>
+    <button type="button" class="ec-add-btn" (click)="showEnrollModal = true">+ {{ 'enrollment.addBtn' | t }}</button>
+  </div>
+</div>
+
+<p class="success page-msg" *ngIf="message">{{ message }}</p>
+
+<app-student-enrollment-modal
+  [groupId]="groupId"
+  [visible]="showEnrollModal"
+  (closed)="showEnrollModal = false"
+  (saved)="onStudentEnrolled($event)"
+/>
+
+<div class="ec-table-scroll">
+<table class="ec-table">
+  <thead>
+    <tr>
+      <th>{{ 'students.name' | t }}</th>
+      <th>{{ 'students.phone' | t }}</th>
+      <th>{{ 'students.startDate' | t }}</th>
+      <th>{{ 'students.monthlyFee' | t }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let s of students">
+      <td>{{ s.studentName }}</td>
+      <td>{{ s.phone || '—' }}</td>
+      <td>{{ s.startDate | date:'dd.MM.yyyy' }}</td>
+      <td>{{ s.monthlyFee | number:'1.0-0' }} TJS</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="actions">
+  <a class="btn" [routerLink]="['/teacher/groups', groupId, 'attendance']">{{ 'journal.attendance' | t }}</a>
+</div>

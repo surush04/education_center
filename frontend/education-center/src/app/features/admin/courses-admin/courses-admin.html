@@ -1,0 +1,120 @@
+<div class="page-header">
+  <div>
+    <h2>{{ 'courses.title' | t }}</h2>
+    <p>{{ 'courses.subtitle' | t }}</p>
+  </div>
+  <button *appHasPermission="PermissionKeys.CoursesCreate" type="button" class="ec-add-btn" (click)="openModal()">+ {{ 'courses.add' | t }}</button>
+</div>
+
+<p class="ec-success page-msg" *ngIf="message">{{ message }}</p>
+<p class="ec-error page-msg" *ngIf="error && !showModal">{{ error }}</p>
+
+<div class="ec-card list-card">
+  <div class="ec-tabs">
+    <button type="button" [class.active]="activeTab === 'active'" (click)="activeTab = 'active'">
+      {{ 'courses.tabActive' | t }} ({{ activeGroups.length }})
+    </button>
+    <button type="button" [class.active]="activeTab === 'archive'" (click)="activeTab = 'archive'">
+      {{ 'courses.tabArchive' | t }} ({{ archivedGroups.length }})
+    </button>
+  </div>
+
+  <div class="cards" *ngIf="activeTab === 'active'">
+    <a class="course-card" *ngFor="let group of activeGroups"
+      [routerLink]="['/courses/groups', group.groupId, 'journal']">
+      <h3>{{ group.courseName }}</h3>
+      <p class="teacher">{{ group.teacherName }}</p>
+      <p>{{ group.groupName }}</p>
+      <p class="schedule">{{ group.scheduleLabel }}</p>
+      <span>{{ group.studentCount }} {{ 'courses.students' | t }}</span>
+      <button *appHasPermission="PermissionKeys.CoursesArchive" type="button" class="archive-btn" (click)="archive(group, $event)">{{ 'courses.archiveBtn' | t }}</button>
+    </a>
+    <p *ngIf="activeGroups.length === 0" class="empty">{{ 'courses.emptyActive' | t }}</p>
+  </div>
+
+  <div class="cards" *ngIf="activeTab === 'archive'">
+    <a class="course-card archived" *ngFor="let group of archivedGroups"
+      [routerLink]="['/courses/groups', group.groupId, 'journal']">
+      <h3>{{ group.courseName }}</h3>
+      <p class="teacher">{{ group.teacherName }}</p>
+      <p>{{ group.groupName }}</p>
+      <p class="schedule">{{ group.scheduleLabel }}</p>
+      <span>{{ group.studentCount }} {{ 'courses.students' | t }}</span>
+      <span class="badge">{{ 'courses.archived' | t }}</span>
+    </a>
+    <p *ngIf="archivedGroups.length === 0" class="empty">{{ 'courses.emptyArchive' | t }}</p>
+  </div>
+</div>
+
+<div class="ec-modal-overlay" *ngIf="showModal" (click)="closeModal()"></div>
+<div class="ec-modal course-modal" *ngIf="showModal">
+  <div class="ec-modal-header">
+    <h3>{{ 'courses.add' | t }}</h3>
+    <button type="button" class="ec-modal-close" (click)="closeModal()">×</button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="create()" class="ec-modal-body">
+    <label class="ec-field">
+      <span>{{ 'courses.name' | t }}</span>
+      <input formControlName="name" autocomplete="off" />
+    </label>
+
+    <label class="ec-field">
+      <span>{{ 'courses.description' | t }}</span>
+      <input formControlName="description" autocomplete="off" />
+    </label>
+
+    <div class="ec-field-row">
+      <label class="ec-field">
+        <span>{{ 'courses.monthlyFee' | t }}</span>
+        <input type="number" formControlName="defaultMonthlyFee" min="1" />
+      </label>
+      <label class="ec-field">
+        <span>{{ 'courses.duration' | t }}</span>
+        <input type="number" formControlName="durationMonths" min="1" />
+      </label>
+    </div>
+
+    <label class="ec-field">
+      <span>{{ 'courses.teacher' | t }}</span>
+      <select formControlName="teacherId">
+        <option value="">{{ 'courses.teacherSelect' | t }}</option>
+        <option *ngFor="let t of teachers" [value]="t.id">{{ t.fullName }}</option>
+      </select>
+    </label>
+
+    <label class="ec-field">
+      <span>{{ 'courses.groupName' | t }}</span>
+      <input formControlName="groupName" autocomplete="off" />
+    </label>
+
+    <div class="ec-divider">{{ 'courses.schedule' | t }}</div>
+
+    <div class="ec-field days-field">
+      <span>{{ 'courses.weekDays' | t }}</span>
+      <div class="day-list">
+        <button type="button" *ngFor="let day of weekDays"
+          [class.active]="isDaySelected(day.id)"
+          (click)="toggleDay(day.id)">{{ day.label }}</button>
+      </div>
+    </div>
+
+    <div class="day-times" *ngIf="daySchedules.length">
+      <div class="day-time-row" *ngFor="let slot of daySchedules">
+        <span class="day-name">{{ dayLabel(slot.day) }}</span>
+        <input type="time" [value]="slot.startTime"
+          (change)="updateDayTime(slot.day, 'startTime', $any($event.target).value)" />
+        <span class="sep">—</span>
+        <input type="time" [value]="slot.endTime || ''"
+          (change)="updateDayTime(slot.day, 'endTime', $any($event.target).value)" />
+      </div>
+    </div>
+
+    <p class="ec-error" *ngIf="error">{{ error }}</p>
+
+    <div class="ec-modal-actions">
+      <button type="button" class="ec-btn secondary" (click)="closeModal()">{{ 'common.cancel' | t }}</button>
+      <button type="submit" class="ec-btn primary" [disabled]="form.invalid">{{ 'common.create' | t }}</button>
+    </div>
+  </form>
+</div>

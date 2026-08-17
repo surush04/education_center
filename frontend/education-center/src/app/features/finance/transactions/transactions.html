@@ -1,0 +1,36 @@
+<div class="ec-toolbar" [formGroup]="filterForm">
+  <label>{{ 'finance.filter.year' | t }} <input type="number" formControlName="year" /></label>
+  <label>{{ 'finance.filter.month' | t }} <input type="number" min="1" max="12" formControlName="month" placeholder="—" /></label>
+  <button type="button" class="ec-btn primary" (click)="load()">{{ 'finance.filter.filter' | t }}</button>
+</div>
+
+<div class="ec-table-scroll" *ngIf="transactions.length">
+  <table class="ec-table">
+    <thead>
+      <tr>
+        <th>{{ 'finance.col.date' | t }}</th>
+        <th>{{ 'finance.col.student' | t }}</th>
+        <th>{{ 'finance.col.course' | t }}</th>
+        <th>{{ 'finance.col.month' | t }}</th>
+        <th>{{ 'finance.col.amount' | t }}</th>
+        <th>{{ 'finance.col.method' | t }}</th>
+        <th>{{ 'finance.col.note' | t }}</th>
+        <th>{{ 'finance.col.createdBy' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let tx of transactions">
+        <td>{{ tx.paymentDate | date:'dd.MM.yyyy' }}</td>
+        <td>{{ tx.studentName }}</td>
+        <td>{{ tx.courseName }}</td>
+        <td>{{ tx.month }}/{{ tx.year }}</td>
+        <td class="amount">{{ tx.amount | number:'1.0-0' }} TJS</td>
+        <td>{{ methodLabel(tx.paymentMethod) }}</td>
+        <td>{{ tx.note || '—' }}</td>
+        <td>{{ tx.createdBy }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="ec-empty" *ngIf="!transactions.length">{{ 'finance.transactions.empty' | t }}</p>

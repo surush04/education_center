@@ -1,0 +1,63 @@
+<div class="profile-header" *ngIf="student">
+  <h2>{{ student.fullName }}</h2>
+  <p>{{ student.phone || ('finance.profile.noPhone' | t) }}</p>
+</div>
+
+<div class="ec-tabs">
+  <button [class.active]="activeTab === 'overview'" (click)="setTab('overview')">{{ 'finance.profile.overview' | t }}</button>
+  <button [class.active]="activeTab === 'payments'" (click)="setTab('payments')">{{ 'finance.profile.payments' | t }}</button>
+  <button [class.active]="activeTab === 'debts'" (click)="setTab('debts')">{{ 'finance.profile.debts' | t }}</button>
+</div>
+
+<div *ngIf="finance && activeTab === 'overview'" class="ec-kpi-grid">
+  <div class="ec-kpi primary">
+    <span>{{ 'finance.kpi.totalRequired' | t }}</span>
+    <strong>{{ finance.totalRequired | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi success">
+    <span>{{ 'finance.kpi.totalPaid' | t }}</span>
+    <strong>{{ finance.totalPaid | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.totalDebt' | t }}</span>
+    <strong>{{ finance.totalDebt | number:'1.0-0' }} TJS</strong>
+  </div>
+</div>
+
+<div *ngIf="finance && activeTab === 'payments'">
+  <div class="enrollment-block" *ngFor="let enrollment of finance.enrollments">
+    <h3>{{ enrollment.courseName }}</h3>
+    <p>{{ 'finance.profile.monthlyFee' | t }}: {{ enrollment.monthlyFee | number:'1.0-0' }} TJS</p>
+    <div class="ec-table-scroll">
+    <table class="ec-table ec-table-compact">
+      <thead>
+        <tr>
+          <th>{{ 'finance.col.month' | t }}</th>
+          <th>{{ 'finance.col.paidRequired' | t }}</th>
+          <th>{{ 'finance.col.status' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let period of enrollment.paymentHistory">
+          <td>{{ period.monthLabel }}</td>
+          <td>{{ period.paidAmount | number:'1.0-0' }} / {{ period.requiredAmount | number:'1.0-0' }}</td>
+          <td>
+            <span class="ec-status" [ngClass]="statusClass(period.status)">
+              {{ statusLabel(period.status) }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="finance && activeTab === 'debts'">
+  <div class="enrollment-block" *ngFor="let enrollment of finance.enrollments">
+    <h3>{{ enrollment.courseName }}</h3>
+    <p>{{ 'finance.profile.debt' | t }}: <strong>{{ enrollment.totalDebt | number:'1.0-0' }} TJS</strong></p>
+  </div>
+</div>
+
+<p class="finance-empty" *ngIf="!finance">{{ 'common.loading' | t }}</p>

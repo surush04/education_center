@@ -1,0 +1,34 @@
+<div class="ec-modal-overlay" *ngIf="visible" (click)="onOverlayClick()"></div>
+<div class="ec-modal enrollment-modal" *ngIf="visible">
+  <div class="ec-modal-header">
+    <div>
+      <h3>{{ 'enrollment.modalTitle' | t }}</h3>
+      <p class="modal-sub" *ngIf="subtitle">{{ subtitle }}</p>
+    </div>
+    <button type="button" class="ec-modal-close" (click)="close()">×</button>
+  </div>
+
+  <form class="ec-modal-body" [formGroup]="form" (ngSubmit)="submit()">
+    <app-student-enrollment-picker [groupId]="groupId" />
+
+    <div class="ec-field-row">
+      <label class="ec-field">
+        <span>{{ 'students.startDate' | t }}</span>
+        <input type="date" formControlName="startDate" />
+      </label>
+      <label class="ec-field">
+        <span>{{ 'students.monthlyFee' | t }}</span>
+        <input type="number" formControlName="customMonthlyFee" [placeholder]="'enrollment.feeOptional' | t" />
+      </label>
+    </div>
+
+    <p class="ec-error" *ngIf="error">{{ error }}</p>
+
+    <div class="ec-modal-actions">
+      <button type="button" class="ec-btn secondary" (click)="close()" [disabled]="saving">{{ 'common.cancel' | t }}</button>
+      <button type="submit" class="ec-btn primary" [disabled]="saving">
+        {{ saving ? ('common.loading' | t) : ('enrollment.addBtn' | t) }}
+      </button>
+    </div>
+  </form>
+</div>

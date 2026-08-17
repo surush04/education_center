@@ -1,0 +1,28 @@
+<div class="app-shell">
+  <header class="ec-header">
+    <div class="ec-header-inner">
+      <a class="ec-brand" routerLink="/teacher">
+        <img src="/assets/logo.png" alt="British School" class="ec-brand-logo" />
+      </a>
+
+      <nav class="ec-header-nav">
+        <a routerLink="/teacher" routerLinkActive="active" class="ec-header-link" [routerLinkActiveOptions]="{ exact: true }">
+          {{ 'nav.myCourses' | t }}
+        </a>
+      </nav>
+
+      <div class="ec-header-actions">
+        <app-language-switcher />
+        <div class="ec-user-pill">
+          <span class="ec-user-avatar">{{ initials }}</span>
+          <span class="ec-user-name">{{ user?.displayName }}</span>
+        </div>
+        <button type="button" class="ec-logout" (click)="logout()">{{ 'nav.logout' | t }}</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ec-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

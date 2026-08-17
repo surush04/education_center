@@ -1,0 +1,24 @@
+<div class="page-header compact-header">
+  <div>
+    <h2><app-icon name="roles" size="lg" /> {{ pageTitleKey | t }}</h2>
+    <p>{{ pageSubtitleKey | t }}</p>
+  </div>
+</div>
+
+<p class="ec-error" *ngIf="error">{{ error }}</p>
+
+<div class="roles-grid">
+  <section class="ec-card users-list compact-card">
+    <h3><app-icon name="user" size="sm" /> {{ 'roles.users' | t }}</h3>
+    <button type="button" class="user-item" *ngFor="let user of users" [class.active]="selectedUserId === user.userId" (click)="selectUser(user.userId)">
+      <strong>{{ user.displayName }}</strong>
+      <small>{{ user.username }}</small>
+    </button>
+    <p *ngIf="!loading && users.length === 0" class="empty">{{ 'roles.emptyUsers' | t }}</p>
+    <p *ngIf="loading" class="empty">{{ 'common.loading' | t }}</p>
+  </section>
+
+  <section class="ec-card permissions-panel compact-card">
+    <app-role-permissions [userId]="selectedUserId" [modules]="modules"></app-role-permissions>
+  </section>
+</div>

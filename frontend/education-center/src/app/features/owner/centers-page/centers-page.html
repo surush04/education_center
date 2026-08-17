@@ -1,0 +1,110 @@
+<div class="page-header">
+  <div>
+    <h2>{{ 'owner.centers.title' | t }}</h2>
+    <p>{{ 'owner.centers.subtitle' | t }}</p>
+  </div>
+  <button *appHasPermission="PermissionKeys.CentersCreate" type="button" class="ec-add-btn" (click)="openCenterForm()">+ {{ 'owner.centers.add' | t }}</button>
+</div>
+
+<p class="ec-success" *ngIf="message">{{ message }}</p>
+<p class="ec-error" *ngIf="error">{{ error }}</p>
+
+<div class="owner-grid">
+  <section class="ec-card centers-list">
+    <h3>{{ 'owner.centers.list' | t }}</h3>
+    <div class="center-item" *ngFor="let center of centers" [class.active]="selectedCenter?.id === center.id" (click)="selectCenter(center)">
+      <div class="center-item-header">
+        <strong>{{ center.name }}</strong>
+        <button type="button" class="ec-add-btn enter-btn enter-btn-inline" (click)="enterCenter(center); $event.stopPropagation()">{{ 'owner.centers.enter' | t }}</button>
+      </div>
+      <div class="center-meta">
+        <span>{{ center.teacherCount }} {{ 'owner.centers.teachers' | t }}</span>
+        <span>{{ center.courseCount }} {{ 'owner.centers.courses' | t }}</span>
+        <span>{{ center.studentCount }} {{ 'owner.centers.students' | t }}</span>
+        <span>{{ center.adminCount }} {{ 'owner.centers.admins' | t }}</span>
+      </div>
+      <small *ngIf="center.address">{{ center.address }}</small>
+    </div>
+    <p *ngIf="centers.length === 0" class="empty">{{ 'owner.centers.empty' | t }}</p>
+  </section>
+
+  <section class="ec-card center-detail" *ngIf="selectedCenter">
+    <div class="detail-header">
+      <h3>{{ selectedCenter.name }}</h3>
+      <div class="detail-actions">
+        <button type="button" class="ec-add-btn enter-btn" (click)="enterCenter(selectedCenter)">{{ 'owner.centers.enter' | t }}</button>
+        <button type="button" class="ec-add-btn" (click)="openAdminForm()">+ {{ 'owner.centers.addAdmin' | t }}</button>
+      </div>
+    </div>
+
+    <table class="ec-table" *ngIf="admins.length">
+      <thead>
+        <tr>
+          <th>{{ 'owner.admins.login' | t }}</th>
+          <th>{{ 'owner.admins.status' | t }}</th>
+          <th>{{ 'owner.admins.date' | t }}</th>
+          <th>{{ 'owner.admins.actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let admin of admins">
+          <td>{{ admin.username }}</td>
+          <td>{{ admin.isActive ? ('owner.admins.active' | t) : ('owner.admins.inactive' | t) }}</td>
+          <td>{{ admin.createdAt | date:'dd.MM.yyyy' }}</td>
+          <td>
+            <button type="button" class="icon-btn" [title]="'teachers.credentials' | t" (click)="openCredentialsModal(admin)">
+              <app-icon name="key" size="sm" />
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="admins.length === 0" class="empty">{{ 'owner.centers.noAdmins' | t }}</p>
+  </section>
+</div>
+
+<div class="ec-modal-backdrop" *ngIf="showCenterForm" (click)="showCenterForm = false">
+  <div class="ec-modal" (click)="$event.stopPropagation()">
+    <h3>{{ 'owner.centers.newTitle' | t }}</h3>
+    <form [formGroup]="centerForm" (ngSubmit)="createCenter()">
+      <label>{{ 'owner.centers.name' | t }}<input formControlName="name" /></label>
+      <label>{{ 'owner.centers.address' | t }}<input formControlName="address" /></label>
+      <label>{{ 'common.phone' | t }}<input formControlName="phone" /></label>
+      <label>{{ 'owner.centers.email' | t }}<input formControlName="email" /></label>
+      <div class="modal-actions">
+        <button type="button" (click)="showCenterForm = false">{{ 'common.cancel' | t }}</button>
+        <button type="submit" class="ec-add-btn">{{ 'common.create' | t }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="ec-modal-backdrop" *ngIf="showAdminForm" (click)="showAdminForm = false">
+  <div class="ec-modal" (click)="$event.stopPropagation()">
+    <h3>{{ 'owner.centers.newAdminTitle' | t }} — {{ selectedCenter?.name }}</h3>
+    <form [formGroup]="adminForm" (ngSubmit)="createAdmin()">
+      <label>{{ 'common.login' | t }}<input formControlName="username" /></label>
+      <label>{{ 'login.password' | t }}<input type="password" formControlName="password" /></label>
+      <div class="modal-actions">
+        <button type="button" (click)="showAdminForm = false">{{ 'common.cancel' | t }}</button>
+        <button type="submit" class="ec-add-btn">{{ 'common.create' | t }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="ec-modal-backdrop" *ngIf="showCredentialsModal" (click)="closeCredentialsModal()">
+  <div class="ec-modal" (click)="$event.stopPropagation()">
+    <h3>{{ 'owner.admins.credentialsTitle' | t }}</h3>
+    <form [formGroup]="credentialsForm" (ngSubmit)="saveAdminCredentials()">
+      <p class="credentials-user" *ngIf="selectedAdmin">{{ selectedAdmin.username }}</p>
+      <label>{{ 'common.login' | t }}<input formControlName="username" autocomplete="off" /></label>
+      <label>{{ 'login.password' | t }}<input type="password" formControlName="password" autocomplete="new-password" /></label>
+      <p class="ec-error" *ngIf="error">{{ error }}</p>
+      <div class="modal-actions">
+        <button type="button" (click)="closeCredentialsModal()">{{ 'common.cancel' | t }}</button>
+        <button type="submit" class="ec-add-btn">{{ 'common.save' | t }}</button>
+      </div>
+    </form>
+  </div>
+</div>

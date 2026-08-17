@@ -1,0 +1,79 @@
+.loading { color: var(--ec-muted); font-size: 0.82rem; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+
+  &::-webkit-scrollbar { height: 5px; }
+  &::-webkit-scrollbar-thumb { background: #c5ceda; border-radius: 99px; }
+}
+
+.day-column {
+  min-width: 120px;
+  background: var(--ec-surface);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--ec-shadow);
+}
+
+.day-head {
+  background: var(--ec-surface-2);
+  border-bottom: 1px solid var(--ec-border-soft);
+  padding: 0.4rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ec-text);
+  text-align: center;
+}
+
+.day-body {
+  padding: 0.4rem;
+  display: grid;
+  gap: 0.35rem;
+  flex: 1;
+  align-content: start;
+}
+
+.session-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--ec-primary-soft);
+  border: 1px solid #d4d4f7;
+  border-left: 3px solid var(--ec-primary);
+  border-radius: var(--ec-radius-sm);
+  padding: 0.38rem 0.45rem;
+  transition: transform 0.12s;
+
+  &:hover { transform: translateY(-1px); }
+
+  .time { font-size: 0.68rem; font-weight: 700; color: var(--ec-primary-dark); margin-bottom: 0.15rem; }
+  .course { font-size: 0.72rem; font-weight: 600; color: var(--ec-text); line-height: 1.2; }
+  .teacher { font-size: 0.68rem; color: var(--ec-muted); margin-top: 0.12rem; }
+  .meta { display: flex; justify-content: space-between; margin-top: 0.25rem; font-size: 0.62rem; color: var(--ec-muted); }
+}
+
+.empty-day {
+  margin: 0;
+  font-size: 0.68rem;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 0.55rem 0.2rem;
+}
+
+.no-data { color: var(--ec-muted); font-size: 0.82rem; }
+
+@media (max-width: 900px) {
+  .calendar-grid { grid-template-columns: repeat(7, minmax(110px, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .calendar-grid { grid-template-columns: 1fr; }
+  .day-column { min-width: 0; }
+}

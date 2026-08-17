@@ -1,0 +1,18 @@
+.enrollment-modal {
+  width: min(520px, calc(100vw - 1rem));
+}
+
+.modal-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--ec-muted);
+  font-weight: 500;
+}
+
+.enrollment-modal .ec-modal-header {
+  align-items: flex-start;
+}
+
+.enrollment-modal .ec-modal-body {
+  gap: 0.65rem;
+}

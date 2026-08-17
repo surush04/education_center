@@ -1,0 +1,26 @@
+<div class="ec-toolbar" [formGroup]="filterForm">
+  <label>{{ 'finance.filter.year' | t }} <input type="number" formControlName="year" /></label>
+  <label>{{ 'finance.filter.month' | t }} <input type="number" min="1" max="12" formControlName="month" placeholder="—" /></label>
+  <button type="button" class="ec-btn primary" (click)="load()">{{ 'finance.filter.generate' | t }}</button>
+</div>
+
+<div class="ec-kpi-grid" *ngIf="report">
+  <div class="ec-kpi primary">
+    <span>{{ 'finance.kpi.totalExpected' | t }}</span>
+    <strong>{{ report.totalExpected | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi success">
+    <span>{{ 'finance.kpi.totalCollected' | t }}</span>
+    <strong>{{ report.totalCollected | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi danger">
+    <span>{{ 'finance.kpi.totalOutstanding' | t }}</span>
+    <strong>{{ report.totalOutstanding | number:'1.0-0' }} TJS</strong>
+  </div>
+  <div class="ec-kpi warning">
+    <span>{{ 'finance.kpi.transactions' | t }}</span>
+    <strong>{{ report.transactionCount }}</strong>
+  </div>
+</div>
+
+<p class="ec-loading" *ngIf="!report">{{ 'common.loading' | t }}</p>

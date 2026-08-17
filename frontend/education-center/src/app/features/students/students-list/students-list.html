@@ -1,0 +1,52 @@
+<div class="page-header">
+  <div>
+    <h2>{{ 'students.title' | t }}</h2>
+    <p>{{ 'students.subtitle' | t }}</p>
+  </div>
+</div>
+
+<p class="loading" *ngIf="loading">{{ 'common.loading' | t }}</p>
+<p class="ec-error" *ngIf="error">{{ error }}</p>
+
+<div class="card ec-card" *ngIf="!loading && !error">
+  <div class="ec-table-scroll">
+    <table class="ec-table students-table">
+    <thead>
+      <tr>
+        <th>{{ 'students.firstName' | t }}</th>
+        <th>{{ 'students.lastName' | t }}</th>
+        <th>{{ 'students.teacher' | t }}</th>
+        <th>{{ 'students.course' | t }}</th>
+        <th>{{ 'students.paid' | t }}</th>
+        <th>{{ 'students.actions' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let s of students"
+        [class.archived]="s.isArchived"
+        [class.unpaid]="!s.isArchived && s.paidAmount === 0">
+        <td class="name">{{ s.firstName }}</td>
+        <td class="name">{{ s.lastName }}</td>
+        <td>{{ s.teacherName }}</td>
+        <td>
+          {{ s.courseName }}
+          <span class="arch-tag" *ngIf="s.isArchived">{{ 'students.archived' | t }}</span>
+          <span class="type-tag new" *ngIf="!s.isArchived && s.isNewStudent">{{ 'students.newTag' | t }}</span>
+          <span class="type-tag cont" *ngIf="!s.isArchived && !s.isNewStudent">{{ 'students.continuingTag' | t }}</span>
+        </td>
+        <td class="paid" [class.zero]="s.paidAmount === 0">
+          {{ s.paidAmount | number:'1.0-0' }} TJS
+          <span class="unpaid-tag" *ngIf="!s.isArchived && s.paidAmount === 0">{{ 'students.unpaid' | t }}</span>
+        </td>
+        <td>
+          <a class="edit-link" [routerLink]="['/courses/groups', s.groupId, 'journal']"
+            [queryParams]="{ edit: s.enrollmentId }">
+            {{ 'students.edit' | t }}
+          </a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="ec-empty" *ngIf="students.length === 0">{{ 'students.empty' | t }}</p>
+</div>

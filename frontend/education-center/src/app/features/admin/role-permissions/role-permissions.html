@@ -1,0 +1,42 @@
+<div class="role-permissions" *ngIf="userInfo">
+  <div class="rp-header">
+    <div class="rp-user">
+      <app-icon name="user" size="lg" class="rp-user-icon" />
+      <div>
+        <h3>{{ userInfo.displayName }}</h3>
+        <p>{{ userInfo.username }} · {{ userInfo.role }}</p>
+      </div>
+    </div>
+    <div class="rp-actions">
+      <button type="button" class="ec-btn secondary compact-btn" (click)="resetDefaults()">
+        <app-icon name="reset" size="sm" /> {{ 'roles.reset' | t }}
+      </button>
+      <button type="button" class="ec-add-btn compact-btn" [disabled]="saving" (click)="save()">
+        <app-icon name="save" size="sm" /> {{ saving ? ('roles.saving' | t) : ('common.save' | t) }}
+      </button>
+    </div>
+  </div>
+
+  <p class="ec-success rp-msg" *ngIf="message">{{ message }}</p>
+  <p class="ec-error rp-msg" *ngIf="error">{{ error }}</p>
+
+  <div class="rp-grid">
+    <section class="rp-module" *ngFor="let module of modules">
+      <label class="rp-module-head">
+        <input type="checkbox" [checked]="moduleChecked(module)" [indeterminate]="moduleIndeterminate(module)" (change)="toggleModule(module, $any($event.target).checked)" />
+        <app-icon [name]="moduleIcon(module.module)" size="sm" class="rp-mod-icon" />
+        <strong>{{ moduleLabel(module.module) }}</strong>
+      </label>
+      <div class="rp-actions-list">
+        <label class="rp-action" *ngFor="let action of module.actions">
+          <input type="checkbox" [checked]="isChecked(action.key)" (change)="toggle(action.key, $any($event.target).checked)" />
+          <app-icon [name]="actionIcon(action.action)" size="sm" class="rp-act-icon" />
+          <span>{{ actionLabel(action.action) }}</span>
+        </label>
+      </div>
+    </section>
+  </div>
+</div>
+
+<p *ngIf="loading" class="empty">{{ 'common.loading' | t }}</p>
+<p *ngIf="!userId && !loading" class="empty">{{ 'roles.selectUser' | t }}</p>

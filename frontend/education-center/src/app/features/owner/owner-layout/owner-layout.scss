@@ -1,0 +1,51 @@
+.owner-header {
+  background: #0a0a0a;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.owner-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.owner-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #d4af37;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.owner-logo {
+  height: 36px;
+  width: auto;
+}
+
+.owner-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #f5f5f5;
+}
+
+.owner-logout {
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  color: #d4af37;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.owner-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+

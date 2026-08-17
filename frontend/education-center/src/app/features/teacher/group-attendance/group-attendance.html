@@ -1,0 +1,43 @@
+<div class="page-header" *ngIf="attendance">
+  <h2>{{ attendance.courseName }}</h2>
+  <p>{{ attendance.groupName }}</p>
+</div>
+
+<div class="toolbar">
+  <label>
+    Рӯз
+    <input type="date" [(ngModel)]="selectedDate" (change)="load()" />
+  </label>
+  <button type="button" (click)="save()">Сабт кардан</button>
+</div>
+
+<p class="message" *ngIf="message">{{ message }}</p>
+
+<table *ngIf="attendance">
+  <thead>
+    <tr>
+      <th>Донишҷӯ</th>
+      <th>Ҳозир</th>
+      <th>Ғоиб</th>
+      <th>Ҳолат</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let student of attendance.students">
+      <td>{{ student.studentName }}</td>
+      <td>
+        <button type="button" class="present" [class.active]="student.status === AttendanceStatus.Present"
+          (click)="setStatus(student.enrollmentId, AttendanceStatus.Present)">✓</button>
+      </td>
+      <td>
+        <button type="button" class="absent" [class.active]="student.status === AttendanceStatus.Absent"
+          (click)="setStatus(student.enrollmentId, AttendanceStatus.Absent)">✗</button>
+      </td>
+      <td>
+        <span *ngIf="student.status === AttendanceStatus.Present" class="badge present">Ҳаст</span>
+        <span *ngIf="student.status === AttendanceStatus.Absent" class="badge absent">Нест</span>
+        <span *ngIf="student.status === undefined || student.status === null" class="badge">—</span>
+      </td>
+    </tr>
+  </tbody>
+</table>

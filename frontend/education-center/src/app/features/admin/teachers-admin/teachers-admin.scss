@@ -1,0 +1,48 @@
+.teachers-table .name { font-weight: 600; }
+
+.role-badge {
+  display: inline-block;
+  background: var(--ec-primary-soft);
+  color: var(--ec-primary-dark);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.access-btn {
+  border: 1px solid var(--ec-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  &.on { background: var(--ec-success-soft); color: var(--ec-success); border-color: #99f6e4; }
+  &.off { background: var(--ec-surface-2); color: var(--ec-muted); }
+  &:hover { filter: brightness(0.97); }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ec-primary-dark, #8a7020);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+
+  &:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: #d4af37;
+  }
+}
+
+.credentials-user {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: #444;
+}

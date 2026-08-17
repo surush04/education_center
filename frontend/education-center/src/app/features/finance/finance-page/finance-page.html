@@ -1,0 +1,46 @@
+<div class="page-header">
+  <div>
+    <h2 *ngIf="isConsolidatedView">{{ 'finance.allTitle' | t }}</h2>
+    <h2 *ngIf="!isConsolidatedView && isOwner">{{ 'finance.centerTitle' | t }} — {{ centerName }}</h2>
+    <h2 *ngIf="!isConsolidatedView && !isOwner">{{ 'finance.title' | t }}</h2>
+    <p *ngIf="isConsolidatedView">{{ 'finance.allSubtitle' | t }}</p>
+    <p *ngIf="!isConsolidatedView && isOwner">{{ 'finance.centerSubtitle' | t }}</p>
+    <p *ngIf="!isConsolidatedView && !isOwner">{{ 'finance.subtitle' | t }}</p>
+  </div>
+</div>
+
+<div class="ec-tabs">
+  <button [class.active]="activeTab === 'overview'" (click)="setTab('overview')">{{ 'finance.tab.overview' | t }}</button>
+  <button [class.active]="activeTab === 'journal'" (click)="setTab('journal')">{{ 'finance.tab.journal' | t }}</button>
+  <button [class.active]="activeTab === 'transactions'" (click)="setTab('transactions')">{{ 'finance.tab.transactions' | t }}</button>
+  <button [class.active]="activeTab === 'debts'" (click)="setTab('debts')">{{ 'finance.tab.debts' | t }}</button>
+  <button [class.active]="activeTab === 'reports'" (click)="setTab('reports')">{{ 'finance.tab.reports' | t }}</button>
+</div>
+
+<div class="ec-card tab-panel">
+  @if (activeTab === 'overview') {
+    @for (key of [scopeKey]; track key) {
+      <app-finance-dashboard [consolidated]="isConsolidatedView"></app-finance-dashboard>
+    }
+  }
+  @if (activeTab === 'journal') {
+    @for (key of [scopeKey]; track key) {
+      <app-payment-journal [embedded]="true" [consolidated]="isConsolidatedView"></app-payment-journal>
+    }
+  }
+  @if (activeTab === 'transactions') {
+    @for (key of [scopeKey]; track key) {
+      <app-transactions [consolidated]="isConsolidatedView"></app-transactions>
+    }
+  }
+  @if (activeTab === 'debts') {
+    @for (key of [scopeKey]; track key) {
+      <app-debts [consolidated]="isConsolidatedView"></app-debts>
+    }
+  }
+  @if (activeTab === 'reports') {
+    @for (key of [scopeKey]; track key) {
+      <app-reports [consolidated]="isConsolidatedView"></app-reports>
+    }
+  }
+</div>

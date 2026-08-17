@@ -1,0 +1,108 @@
+.role-permissions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.rp-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rp-user-icon {
+  color: var(--ec-primary-dark, #8a7020);
+}
+
+.rp-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rp-header p {
+  margin: 0.1rem 0 0;
+  color: #666;
+  font-size: 0.82rem;
+}
+
+.rp-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.compact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem !important;
+  font-size: 0.82rem !important;
+}
+
+.rp-msg {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.45rem;
+}
+
+.rp-module {
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.rp-module-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.rp-mod-icon {
+  color: var(--ec-primary-dark, #8a7020);
+}
+
+.rp-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-left: 1.1rem;
+}
+
+.rp-action {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  color: #444;
+}
+
+.rp-act-icon {
+  color: #888;
+  flex-shrink: 0;
+}
+
+.empty {
+  color: #888;
+  font-style: italic;
+  font-size: 0.9rem;
+  margin: 0.5rem 0;
+}

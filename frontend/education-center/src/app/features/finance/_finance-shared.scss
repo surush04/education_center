@@ -1,0 +1,34 @@
+.journal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.72rem;
+  color: var(--ec-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+
+    &.paid { background: var(--ec-success-soft); border: 1px solid var(--ec-success); }
+    &.partial { background: var(--ec-warning-soft); border: 1px solid var(--ec-warning); }
+    &.unpaid { background: var(--ec-danger-soft); border: 1px solid var(--ec-danger); }
+  }
+}
+
+.journal-cell.clickable { cursor: pointer; }
+.journal-cell.paid { background: var(--ec-success-soft); color: var(--ec-success); font-weight: 600; }
+.journal-cell.partial { background: var(--ec-warning-soft); color: var(--ec-warning); font-weight: 600; }
+.journal-cell.unpaid { background: var(--ec-danger-soft); color: var(--ec-danger); font-weight: 600; }
+.journal-cell.clickable:hover { filter: brightness(0.97); }
+
+.amount { font-weight: 600; color: var(--ec-success); }
+.debt { font-weight: 600; color: var(--ec-danger); }

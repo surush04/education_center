@@ -1,0 +1,18 @@
+<div class="app-shell">
+  <header class="owner-header">
+    <div class="owner-header-inner">
+      <a class="owner-brand" routerLink="/owner">
+        <img src="/assets/logo.png" alt="British School" class="owner-logo" />
+        <span>Owner Panel</span>
+      </a>
+      <div class="owner-actions">
+        <span class="owner-user">{{ user?.displayName }}</span>
+        <button type="button" class="owner-logout" (click)="logout()">Баромадан</button>
+      </div>
+    </div>
+  </header>
+  <main class="owner-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+

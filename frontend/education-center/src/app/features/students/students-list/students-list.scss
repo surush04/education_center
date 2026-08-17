@@ -1,0 +1,50 @@
+.students-table {
+  .name { font-weight: 600; }
+  .paid {
+    font-weight: 600;
+    color: var(--ec-success);
+    &.zero { color: var(--ec-danger); }
+  }
+  tr.unpaid { background: #fffbfc; }
+  tr.archived { opacity: 0.6; background: var(--ec-surface-2); }
+}
+
+.unpaid-tag {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ec-danger);
+  margin-top: 0.05rem;
+}
+
+.arch-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.62rem;
+  background: var(--ec-surface-2);
+  color: var(--ec-muted);
+  border-radius: 999px;
+  padding: 0.08rem 0.35rem;
+  font-weight: 600;
+}
+
+.type-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.62rem;
+  border-radius: 999px;
+  padding: 0.08rem 0.35rem;
+  font-weight: 700;
+  &.new { background: var(--ec-success-soft); color: var(--ec-success); }
+  &.cont { background: var(--ec-primary-soft); color: var(--ec-primary-dark); }
+}
+
+.edit-link {
+  color: var(--ec-primary-dark);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.78rem;
+  &:hover { text-decoration: underline; }
+}
+
+.loading { color: var(--ec-muted); font-size: 0.82rem; }

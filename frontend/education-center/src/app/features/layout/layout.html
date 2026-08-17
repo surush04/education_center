@@ -1,0 +1,144 @@
+<div class="app-shell">
+  <header class="ec-header">
+    <div class="ec-header-inner">
+      <a class="ec-brand" [routerLink]="isOwner && !activeCenterName ? '/centers' : '/dashboard'">
+        <img src="/assets/logo.png" alt="British School" class="ec-brand-logo" />
+      </a>
+
+      <nav class="ec-header-nav" *ngIf="!isOwner || activeCenterName">
+        <a *appHasPermission="PermissionKeys.DashboardView" routerLink="/dashboard" routerLinkActive="active" class="ec-header-link" [routerLinkActiveOptions]="{ exact: true }">
+          <app-icon name="dashboard" size="sm" class="nav-icon" />{{ 'nav.dashboard' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.LeadsView" routerLink="/leads" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="leads" size="sm" class="nav-icon" />{{ 'leads.nav' | t }}
+          <span class="nav-badge" *ngIf="newLeads">{{ newLeads }}</span>
+        </a>
+        <a *appHasPermission="PermissionKeys.StudentsView" routerLink="/students" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="students" size="sm" class="nav-icon" />{{ 'students.nav' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.TeachersView" routerLink="/teachers" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="teachers" size="sm" class="nav-icon" />{{ 'nav.teachers' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.CoursesView" routerLink="/courses" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="courses" size="sm" class="nav-icon" />{{ 'nav.courses' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.CalendarView" routerLink="/calendar" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="calendar" size="sm" class="nav-icon" />{{ 'calendar.nav' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.FinanceView" routerLink="/finance" routerLinkActive="active" class="ec-header-link" [routerLinkActiveOptions]="{ exact: true }">
+          <app-icon name="finance" size="sm" class="nav-icon" />{{ 'finance.nav' | t }}
+        </a>
+        <a *ngIf="canManageRoles" routerLink="/roles" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="roles" size="sm" class="nav-icon" />{{ 'nav.roles' | t }}
+        </a>
+        <a routerLink="/website" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="journal" size="sm" class="nav-icon" />{{ 'nav.website' | t }}
+        </a>
+      </nav>
+
+      <nav class="ec-header-nav owner-nav" *ngIf="isOwner && !activeCenterName">
+        <a routerLink="/finance/all" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="finance" size="sm" class="nav-icon" />{{ 'nav.financeAll' | t }}
+        </a>
+        <a routerLink="/centers" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="centers" size="sm" class="nav-icon" />{{ 'nav.centers' | t }}
+        </a>
+        <a *ngIf="canManageRoles" routerLink="/roles" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="roles" size="sm" class="nav-icon" />{{ 'nav.roles' | t }}
+        </a>
+        <a routerLink="/website" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="journal" size="sm" class="nav-icon" />{{ 'nav.website' | t }}
+        </a>
+      </nav>
+
+      <nav class="ec-header-nav owner-nav" *ngIf="isOwner && activeCenterName">
+        <a routerLink="/finance/all" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="finance" size="sm" class="nav-icon" />{{ 'nav.financeAll' | t }}
+        </a>
+        <a routerLink="/centers" routerLinkActive="active" class="ec-header-link">
+          <app-icon name="centers" size="sm" class="nav-icon" />{{ 'nav.centers' | t }}
+        </a>
+      </nav>
+
+      <div class="ec-header-actions">
+        <app-language-switcher />
+        <div class="ec-user-pill" [title]="headerTooltip">
+          <span class="ec-user-avatar">{{ initials }}</span>
+          <div class="ec-user-text">
+            <span class="ec-user-primary">{{ headerPrimaryLabel }}</span>
+            <span class="ec-user-secondary" *ngIf="headerSecondaryLabel">{{ headerSecondaryLabel }}</span>
+          </div>
+        </div>
+        <button *ngIf="isOwner && activeCenterName" type="button" class="ec-logout ec-logout-compact" (click)="leaveCenter()" [title]="'nav.leaveCenter' | t">
+          <app-icon name="centers" size="sm" />
+          <span class="ec-logout-label">{{ 'nav.leaveCenter' | t }}</span>
+        </button>
+        <button type="button" class="ec-logout ec-logout-compact" (click)="logout()" [title]="'nav.logout' | t">
+          <app-icon name="user" size="sm" />
+          <span class="ec-logout-label">{{ 'nav.logout' | t }}</span>
+        </button>
+      </div>
+
+      <button type="button" class="ec-menu-btn" (click)="menuOpen = !menuOpen" aria-label="Menu">
+        <app-icon name="menu" size="md" />
+      </button>
+    </div>
+
+    <div class="ec-center-banner" *ngIf="isOwner && activeCenterName">
+      {{ 'nav.activeCenter' | t }}: <strong>{{ activeCenterName }}</strong>
+    </div>
+
+    <nav class="ec-mobile-nav" [class.open]="menuOpen">
+      <ng-container *ngIf="!isOwner || activeCenterName">
+        <a *appHasPermission="PermissionKeys.DashboardView" routerLink="/dashboard" routerLinkActive="active" class="ec-header-link" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen = false">
+          <app-icon name="dashboard" size="sm" class="nav-icon" />{{ 'nav.dashboard' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.LeadsView" routerLink="/leads" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="leads" size="sm" class="nav-icon" />{{ 'leads.nav' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.StudentsView" routerLink="/students" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="students" size="sm" class="nav-icon" />{{ 'students.nav' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.TeachersView" routerLink="/teachers" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="teachers" size="sm" class="nav-icon" />{{ 'nav.teachers' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.CoursesView" routerLink="/courses" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="courses" size="sm" class="nav-icon" />{{ 'nav.courses' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.CalendarView" routerLink="/calendar" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="calendar" size="sm" class="nav-icon" />{{ 'calendar.nav' | t }}
+        </a>
+        <a *appHasPermission="PermissionKeys.FinanceView" routerLink="/finance" routerLinkActive="active" class="ec-header-link" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen = false">
+          <app-icon name="finance" size="sm" class="nav-icon" />{{ 'finance.nav' | t }}
+        </a>
+        <a *ngIf="canManageRoles" routerLink="/roles" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="roles" size="sm" class="nav-icon" />{{ 'nav.roles' | t }}
+        </a>
+        <a routerLink="/website" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="journal" size="sm" class="nav-icon" />{{ 'nav.website' | t }}
+        </a>
+      </ng-container>
+      <ng-container *ngIf="isOwner">
+        <a routerLink="/finance/all" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="finance" size="sm" class="nav-icon" />{{ 'nav.financeAll' | t }}
+        </a>
+        <a routerLink="/centers" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="centers" size="sm" class="nav-icon" />{{ 'nav.centers' | t }}
+        </a>
+        <a *ngIf="canManageRoles && !activeCenterName" routerLink="/roles" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="roles" size="sm" class="nav-icon" />{{ 'nav.roles' | t }}
+        </a>
+        <a routerLink="/website" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+          <app-icon name="journal" size="sm" class="nav-icon" />{{ 'nav.website' | t }}
+        </a>
+      </ng-container>
+      <a *ngIf="!isOwner" routerLink="/finance" routerLinkActive="active" class="ec-header-link" (click)="menuOpen = false">
+        <app-icon name="finance" size="sm" class="nav-icon" />{{ 'finance.nav' | t }}
+      </a>
+    </nav>
+  </header>
+
+  <main class="ec-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

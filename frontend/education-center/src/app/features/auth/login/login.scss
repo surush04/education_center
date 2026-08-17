@@ -1,0 +1,82 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #faf8f4 0%, #f7f5f0 50%, #faf3dc 100%);
+  padding: 1rem;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(201,162,39,0.08), transparent 50%);
+    pointer-events: none;
+  }
+}
+
+.login-card {
+  position: relative; z-index: 1;
+  width: min(380px, 94vw);
+  background: var(--ec-surface);
+  border-radius: var(--ec-radius);
+  padding: 1.5rem 1.25rem;
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid var(--ec-border);
+  border-top: 3px solid var(--ec-primary);
+  box-shadow: var(--ec-shadow-md);
+
+  .login-logo {
+    height: 72px;
+    width: auto;
+    margin: 0 auto 0.25rem;
+    object-fit: contain;
+  }
+
+  p { margin: 0 0 0.5rem; color: var(--ec-muted); font-size: 0.78rem; text-align: center; }
+
+  label {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ec-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  input {
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-sm);
+    padding: 0.45rem 0.55rem;
+    font-size: 0.82rem;
+    &:focus {
+      outline: none;
+      border-color: var(--ec-primary);
+      box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.2);
+    }
+  }
+
+  button {
+    border: none;
+    background: linear-gradient(135deg, var(--ec-primary), var(--ec-gold));
+    color: var(--ec-black);
+    border-radius: var(--ec-radius-sm);
+    padding: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0.15rem;
+    &:hover { filter: brightness(1.05); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+
+  .error { color: var(--ec-danger); margin: 0; font-size: 0.78rem; }
+  .hint {
+    font-size: 0.72rem;
+    color: var(--ec-muted);
+    background: var(--ec-surface-2);
+    border-radius: var(--ec-radius-sm);
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--ec-border-soft);
+  }
+}

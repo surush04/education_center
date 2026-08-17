@@ -1,0 +1,148 @@
+﻿<div class="page-header" *ngIf="journal">
+  <a [routerLink]="backLink">← Бозгашт</a>
+  <h2>{{ journal.courseName }}</h2>
+  <p>{{ journal.groupName }} — журнали донишҷӯён
+    <span class="archived-tag" *ngIf="journal.isArchived"> (Архив — танҳо хондан)</span>
+  </p>
+</div>
+
+<div class="toolbar" *ngIf="canAddStudent">
+  <button type="button" class="ec-add-btn" (click)="showEnrollModal = true">
+    + {{ 'enrollment.addBtn' | t }}
+  </button>
+</div>
+
+<app-student-enrollment-modal
+  [groupId]="groupId"
+  [visible]="showEnrollModal"
+  [subtitle]="enrollSubtitle"
+  (closed)="showEnrollModal = false"
+  (saved)="onStudentEnrolled($event)"
+/>
+
+<div class="ec-modal-overlay" *ngIf="reasonTarget" (click)="cancelReason()"></div>
+<div class="ec-modal reason-modal" *ngIf="reasonTarget">
+  <div class="ec-modal-header">
+    <h3>{{ 'journal.absentReason' | t }}</h3>
+    <button type="button" class="ec-modal-close" (click)="cancelReason()">×</button>
+  </div>
+  <div class="ec-modal-body">
+    <label class="ec-field">
+      <span>{{ 'journal.absentReason' | t }}</span>
+      <input [(ngModel)]="reasonDraft" />
+    </label>
+    <div class="ec-modal-actions">
+      <button type="button" class="ec-btn danger" (click)="markAbsent()">{{ 'journal.markAbsent' | t }}</button>
+      <button type="button" class="ec-btn secondary" (click)="cancelReason()">{{ 'common.cancel' | t }}</button>
+    </div>
+  </div>
+</div>
+
+<p class="hint-bar" *ngIf="canEditPayments">{{ 'journal.paymentHintEdit' | t }}</p>
+<p class="hint-bar" *ngIf="!canEditPayments && !journal?.isArchived">{{ 'journal.paymentHintView' | t }}</p>
+<p class="hint-bar" *ngIf="journal?.isArchived">{{ 'journal.archived' | t }}</p>
+
+<p class="success" *ngIf="message">{{ message }}</p>
+<p class="error" *ngIf="error">{{ error }}</p>
+
+<div class="ec-table-scroll" *ngIf="journal">
+  <table class="ec-table ec-table-compact journal-table">
+    <thead>
+      <tr>
+        <th class="sticky col-name">Ном</th>
+        <th class="sticky col-phone">Телефон</th>
+        <th *ngFor="let col of journal.columns">{{ col.label }}</th>
+        <th>Пардохт</th>
+        <th>Фоиз %</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of journal.rows">
+        <td class="sticky col-name">
+          <span>{{ row.studentName }}</span>
+          <button type="button" class="edit-btn" *ngIf="canEditStudent"
+            (click)="openEdit(row)">{{ 'students.edit' | t }}</button>
+        </td>
+        <td class="sticky col-phone">{{ row.phone || '—' }}</td>
+        <td *ngFor="let cell of row.attendanceCells" class="att-cell">
+          <select
+            class="att-select"
+            [class.present]="cell.status === AttendanceStatus.Present"
+            [class.absent]="cell.status === AttendanceStatus.Absent"
+            [class.empty]="cell.status === undefined || cell.status === null"
+            [disabled]="!canEditAttendance"
+            [value]="cellValue(cell)"
+            (change)="onCellSelect(row, cell, $any($event.target).value)">
+            <option value="">—</option>
+            <option value="present">✓</option>
+            <option value="absent">✗</option>
+          </select>
+          <span class="hint" *ngIf="cell.status === AttendanceStatus.Absent && cell.note">{{ cell.note }}</span>
+        </td>
+        <td class="pay-cell"
+          [class]="paymentClass(row.payment.status)"
+          [class.clickable]="canEditPayments && !!row.payment.paymentPeriodId"
+          (click)="openPayment(row)">
+          {{ row.payment.displayText }}
+        </td>
+        <td class="pct-cell">
+          <input type="number" min="0" max="100"
+            [value]="row.completionPercent ?? ''"
+            [disabled]="!canEditAttendance"
+            (change)="saveCompletion(row, $any($event.target).value)" />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p *ngIf="journal && journal.rows.length === 0">Ҳоло донишҷӯ нест.</p>
+
+<app-payment-dialog
+  [visible]="paymentDialogVisible"
+  [paymentPeriodId]="selectedPeriodId"
+  (closed)="paymentDialogVisible = false"
+  (saved)="onPaymentSaved()"
+></app-payment-dialog>
+
+<div class="ec-modal-overlay" *ngIf="editTarget" (click)="closeEdit()"></div>
+<div class="ec-modal edit-modal" *ngIf="editTarget">
+  <div class="ec-modal-header">
+    <h3>{{ 'students.editTitle' | t }}</h3>
+    <button type="button" class="ec-modal-close" (click)="closeEdit()">×</button>
+  </div>
+  <form [formGroup]="editForm" (ngSubmit)="saveEdit()" class="ec-modal-body">
+    <div class="ec-field-row">
+      <label class="ec-field">
+        <span>{{ 'students.firstName' | t }}</span>
+        <input formControlName="firstName" />
+      </label>
+      <label class="ec-field">
+        <span>{{ 'students.lastName' | t }}</span>
+        <input formControlName="lastName" />
+      </label>
+    </div>
+    <label class="ec-field">
+      <span>{{ 'students.phone' | t }}</span>
+      <input formControlName="phone" />
+    </label>
+    <label class="ec-field">
+      <span>{{ 'students.email' | t }}</span>
+      <input formControlName="email" />
+    </label>
+    <div class="ec-field-row">
+      <label class="ec-field">
+        <span>{{ 'students.startDate' | t }}</span>
+        <input type="date" formControlName="startDate" />
+      </label>
+      <label class="ec-field">
+        <span>{{ 'students.monthlyFee' | t }}</span>
+        <input type="number" formControlName="customMonthlyFee" min="0" />
+      </label>
+    </div>
+    <div class="ec-modal-actions">
+      <button type="button" class="ec-btn secondary" (click)="closeEdit()">{{ 'common.cancel' | t }}</button>
+      <button type="submit" class="ec-btn primary" [disabled]="editForm.invalid">{{ 'common.save' | t }}</button>
+    </div>
+  </form>
+</div>

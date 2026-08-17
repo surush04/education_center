@@ -1,0 +1,24 @@
+<div class="login-page">
+  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+    <img src="/assets/logo.png" alt="British School" class="login-logo" />
+    <p>{{ 'login.subtitle' | t }}</p>
+
+    <label>
+      {{ 'common.login' | t }}
+      <input formControlName="username" autocomplete="username" />
+    </label>
+    <label>
+      {{ 'login.password' | t }}
+      <input type="password" formControlName="password" autocomplete="current-password" />
+    </label>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <button type="submit" [disabled]="form.invalid || loading">{{ 'login.submit' | t }}</button>
+
+    <div class="hint">
+      <strong>Admin:</strong> admin / admin123<br />
+      <strong>{{ 'login.teacher' | t }}:</strong> nargis / teacher123
+    </div>
+  </form>
+</div>

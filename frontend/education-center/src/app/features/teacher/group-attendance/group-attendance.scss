@@ -1,0 +1,16 @@
+.toolbar {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+button.present, button.absent {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;
+}
+button.present.active { background: #ecfdf5; border-color: #047857; color: #047857; }
+button.absent.active { background: #fef2f2; border-color: #b91c1c; color: #b91c1c; }
+.badge.present { color: #047857; }
+.badge.absent { color: #b91c1c; }
+.message { color: #047857; }

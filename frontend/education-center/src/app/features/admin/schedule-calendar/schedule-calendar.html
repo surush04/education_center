@@ -1,0 +1,30 @@
+<div class="page-header">
+  <div>
+    <h2>{{ 'calendar.title' | t }}</h2>
+    <p>{{ 'calendar.subtitle' | t }}</p>
+  </div>
+</div>
+
+<p class="loading" *ngIf="loading">{{ 'common.loading' | t }}</p>
+<p class="ec-error" *ngIf="error">{{ error }}</p>
+
+<div class="calendar-grid" *ngIf="!loading && !error">
+  <div class="day-column" *ngFor="let day of days">
+    <div class="day-head">{{ dayTitle(day) }}</div>
+    <div class="day-body">
+      <a class="session-card" *ngFor="let entry of entriesForDay(day)"
+        [routerLink]="['/courses/groups', entry.groupId, 'journal']">
+        <div class="time">{{ timeLabel(entry) }}</div>
+        <div class="course">{{ entry.courseName }}</div>
+        <div class="teacher">{{ entry.teacherName }}</div>
+        <div class="meta">
+          <span>{{ entry.groupName }}</span>
+          <span>{{ entry.studentCount }} {{ 'calendar.students' | t }}</span>
+        </div>
+      </a>
+      <p class="empty-day" *ngIf="entriesForDay(day).length === 0">{{ 'calendar.emptyDay' | t }}</p>
+    </div>
+  </div>
+</div>
+
+<p class="no-data" *ngIf="!loading && !error && entries.length === 0">{{ 'calendar.noClasses' | t }}</p>

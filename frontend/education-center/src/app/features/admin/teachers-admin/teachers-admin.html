@@ -1,0 +1,222 @@
+<div class="page-header">
+
+  <div>
+
+    <h2>{{ 'teachers.title' | t }}</h2>
+
+    <p>{{ 'teachers.subtitle' | t }}</p>
+
+  </div>
+
+  <button *appHasPermission="PermissionKeys.TeachersCreate" type="button" class="ec-add-btn" (click)="openModal()">+ {{ 'teachers.add' | t }}</button>
+
+</div>
+
+
+
+<p class="ec-success" *ngIf="message">{{ message }}</p>
+
+
+
+<div class="ec-card">
+
+  <div class="ec-table-scroll">
+
+    <table class="ec-table teachers-table">
+
+      <thead>
+
+        <tr>
+
+          <th>{{ 'teachers.col.name' | t }}</th>
+
+          <th>{{ 'teachers.col.role' | t }}</th>
+
+          <th>{{ 'teachers.col.phone' | t }}</th>
+
+          <th>{{ 'teachers.col.subject' | t }}</th>
+
+          <th>{{ 'teachers.col.login' | t }}</th>
+
+          <th *appHasPermission="PermissionKeys.TeachersEdit">{{ 'teachers.col.actions' | t }}</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let teacher of teachers">
+
+          <td class="name">{{ teacher.fullName }}</td>
+
+          <td><span class="role-badge">{{ 'teachers.role' | t }}</span></td>
+
+          <td>{{ teacher.phone || '—' }}</td>
+
+          <td>{{ teacher.subject || '—' }}</td>
+
+          <td>{{ teacher.username || '—' }}</td>
+
+          <td *appHasPermission="PermissionKeys.TeachersEdit">
+
+            <button *ngIf="teacher.hasLogin" type="button" class="icon-btn" [title]="'teachers.credentials' | t" (click)="openCredentialsModal(teacher)">
+
+              <app-icon name="key" size="sm" />
+
+            </button>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <p *ngIf="teachers.length === 0" class="ec-empty">{{ 'teachers.empty' | t }}</p>
+
+</div>
+
+
+
+<div class="ec-modal-overlay" *ngIf="showModal" (click)="closeModal()"></div>
+
+<div class="ec-modal" *ngIf="showModal">
+
+  <div class="ec-modal-header">
+
+    <h3>{{ 'teachers.add' | t }}</h3>
+
+    <button type="button" class="ec-modal-close" (click)="closeModal()">×</button>
+
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="create()" class="ec-modal-body">
+
+    <div class="ec-field-row">
+
+      <label class="ec-field">
+
+        <span>{{ 'teachers.firstName' | t }}</span>
+
+        <input formControlName="firstName" autocomplete="off" />
+
+      </label>
+
+      <label class="ec-field">
+
+        <span>{{ 'teachers.lastName' | t }}</span>
+
+        <input formControlName="lastName" autocomplete="off" />
+
+      </label>
+
+    </div>
+
+    <label class="ec-field">
+
+      <span>{{ 'common.phone' | t }}</span>
+
+      <input formControlName="phone" autocomplete="off" />
+
+    </label>
+
+    <label class="ec-field">
+
+      <span>{{ 'teachers.subject' | t }}</span>
+
+      <input formControlName="subject" autocomplete="off" />
+
+    </label>
+
+    <label class="ec-field">
+
+      <span>{{ 'teachers.col.role' | t }}</span>
+
+      <input [value]="'teachers.role' | t" readonly />
+
+    </label>
+
+    <div class="ec-divider">{{ 'teachers.loginSection' | t }}</div>
+
+    <label class="ec-field">
+
+      <span>{{ 'common.login' | t }}</span>
+
+      <input formControlName="username" autocomplete="off" />
+
+    </label>
+
+    <label class="ec-field">
+
+      <span>{{ 'teachers.password' | t }}</span>
+
+      <input type="password" formControlName="password" autocomplete="new-password" />
+
+    </label>
+
+    <p class="ec-error" *ngIf="error">{{ error }}</p>
+
+    <div class="ec-modal-actions">
+
+      <button type="button" class="ec-btn secondary" (click)="closeModal()">{{ 'common.cancel' | t }}</button>
+
+      <button type="submit" class="ec-btn primary" [disabled]="form.invalid">{{ 'common.create' | t }}</button>
+
+    </div>
+
+  </form>
+
+</div>
+
+
+
+<div class="ec-modal-overlay" *ngIf="showCredentialsModal" (click)="closeCredentialsModal()"></div>
+
+<div class="ec-modal" *ngIf="showCredentialsModal">
+
+  <div class="ec-modal-header">
+
+    <h3>{{ 'teachers.credentialsTitle' | t }}</h3>
+
+    <button type="button" class="ec-modal-close" (click)="closeCredentialsModal()">×</button>
+
+  </div>
+
+  <form [formGroup]="credentialsForm" (ngSubmit)="saveCredentials()" class="ec-modal-body">
+
+    <p class="credentials-user" *ngIf="selectedTeacher">{{ selectedTeacher.fullName }}</p>
+
+    <label class="ec-field">
+
+      <span>{{ 'common.login' | t }}</span>
+
+      <input formControlName="username" autocomplete="off" />
+
+    </label>
+
+    <label class="ec-field">
+
+      <span>{{ 'login.password' | t }}</span>
+
+      <input type="password" formControlName="password" autocomplete="new-password" />
+
+    </label>
+
+    <p class="ec-error" *ngIf="error">{{ error }}</p>
+
+    <div class="ec-modal-actions">
+
+      <button type="button" class="ec-btn secondary" (click)="closeCredentialsModal()">{{ 'common.cancel' | t }}</button>
+
+      <button type="submit" class="ec-btn primary" [disabled]="credentialsForm.invalid">{{ 'common.save' | t }}</button>
+
+    </div>
+
+  </form>
+
+</div>
+
