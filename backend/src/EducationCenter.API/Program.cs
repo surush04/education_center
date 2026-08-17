@@ -48,22 +48,40 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 
-var websiteRoot = ResolvePath("WEBSITE_ROOT", app.Environment, "website");
-if (websiteRoot is not null)
-{
-    var websiteFiles = new PhysicalFileProvider(websiteRoot);
-    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = websiteFiles });
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = websiteFiles });
-}
-
 var adminRoot = ResolvePath("ADMIN_ROOT", app.Environment, "admin");
+var websiteRoot = ResolvePath("WEBSITE_ROOT", app.Environment, "website");
+
 if (adminRoot is not null)
 {
     var adminFiles = new PhysicalFileProvider(adminRoot);
-    app.UseStaticFiles(new StaticFileOptions
+    app.MapGet("/admin", () => Results.Redirect("/admin/"));
+    app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/admin"), branch =>
     {
-        FileProvider = adminFiles,
-        RequestPath = "/admin"
+        branch.UseDefaultFiles(new DefaultFilesOptions
+        {
+            FileProvider = adminFiles,
+            RequestPath = "/admin"
+        });
+        branch.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = adminFiles,
+            RequestPath = "/admin"
+        });
+        branch.Run(async ctx =>
+        {
+            ctx.Response.ContentType = "text/html; charset=utf-8";
+            await ctx.Response.SendFileAsync(Path.Combine(adminRoot, "index.html"));
+        });
+    });
+}
+
+if (websiteRoot is not null)
+{
+    var websiteFiles = new PhysicalFileProvider(websiteRoot);
+    app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/admin") && !ctx.Request.Path.StartsWithSegments("/api"), branch =>
+    {
+        branch.UseDefaultFiles(new DefaultFilesOptions { FileProvider = websiteFiles });
+        branch.UseStaticFiles(new StaticFileOptions { FileProvider = websiteFiles });
     });
 }
 
@@ -71,22 +89,12 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
-if (adminRoot is not null)
+app.MapGet("/health", () => Results.Ok(new
 {
-    app.MapGet("/admin", () => Results.Redirect("/admin/"));
-    app.MapWhen(
-        ctx => ctx.Request.Path.StartsWithSegments("/admin") &&
-               !(ctx.Request.Path.Value ?? "").Contains('.', StringComparison.Ordinal),
-        adminSpa =>
-        {
-            adminSpa.Run(async ctx =>
-            {
-                ctx.Response.ContentType = "text/html; charset=utf-8";
-                await ctx.Response.SendFileAsync(Path.Combine(adminRoot, "index.html"));
-            });
-        });
-}
+    ok = true,
+    admin = adminRoot is not null,
+    website = websiteRoot is not null
+}));
 
 app.Run();
 
@@ -96,7 +104,8 @@ static string? ResolvePath(string envKey, IWebHostEnvironment env, string folder
     {
         Environment.GetEnvironmentVariable(envKey),
         Path.Combine(env.ContentRootPath, folderName),
-        Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "..", folderName))
+        Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "..", folderName)),
+        Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", folderName))
     };
 
     foreach (var candidate in candidates)
