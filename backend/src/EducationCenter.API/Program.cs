@@ -7,6 +7,9 @@ using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
@@ -38,8 +41,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 
-var websiteRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "..", "website"));
-if (Directory.Exists(websiteRoot))
+var websiteRoot = ResolveWebsiteRoot(app.Environment);
+if (websiteRoot is not null)
 {
     var websiteFiles = new PhysicalFileProvider(websiteRoot);
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = websiteFiles });
@@ -51,3 +54,22 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+static string? ResolveWebsiteRoot(IWebHostEnvironment env)
+{
+    var candidates = new[]
+    {
+        Environment.GetEnvironmentVariable("WEBSITE_ROOT"),
+        Path.Combine(env.ContentRootPath, "website"),
+        Path.GetFullPath(Path.Combine(env.ContentRootPath, "..", "..", "..", "website"))
+    };
+
+    foreach (var candidate in candidates)
+    {
+        if (string.IsNullOrWhiteSpace(candidate)) continue;
+        var fullPath = Path.GetFullPath(candidate);
+        if (Directory.Exists(fullPath)) return fullPath;
+    }
+
+    return null;
+}
