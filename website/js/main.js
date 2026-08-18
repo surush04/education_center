@@ -51,13 +51,15 @@ const revealObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
 function observeReveal(container) {
-  container?.querySelectorAll('.reveal, .reveal-left, .reveal-scale').forEach((el, i) => {
-    el.style.transitionDelay = `${Math.min(i * 0.08, 0.4)}s`;
+  container?.querySelectorAll('.reveal, .reveal-left, .reveal-scale, .reveal-up').forEach((el, i) => {
+    if (!el.style.transitionDelay && !el.style.getPropertyValue('--i')) {
+      el.style.transitionDelay = `${Math.min(i * 0.08, 0.4)}s`;
+    }
     revealObserver.observe(el);
   });
 }
 
-document.querySelectorAll('.reveal, .reveal-left, .reveal-scale').forEach(el => {
+document.querySelectorAll('.reveal, .reveal-left, .reveal-scale, .reveal-up').forEach(el => {
   revealObserver.observe(el);
 });
 
@@ -198,15 +200,24 @@ function renderTeachers(teachers) {
       ? `<img src="${photoUrl(t.photoUrl)}" alt="${escapeHtml(t.fullName)}" class="teacher-photo" loading="lazy" />`
       : `<div class="teacher-avatar" style="--hue: ${hues[i % hues.length]}">${initial}</div>`;
     return `
-    <article class="teacher-card visible">
-      <div class="teacher-photo-wrap">${img}</div>
-      <h3>${escapeHtml(t.fullName)}</h3>
-      ${t.centerName ? `<p class="teacher-center">${escapeHtml(t.centerName)}</p>` : ''}
-      ${t.role ? `<p class="teacher-role">${escapeHtml(t.role)}</p>` : ''}
-      ${t.experience ? `<p class="teacher-exp">${escapeHtml(t.experience)}</p>` : ''}
-      ${t.bio ? `<p class="teacher-bio">${escapeHtml(t.bio)}</p>` : ''}
+    <article class="teacher-card reveal-up" style="--i: ${i}">
+      <div class="teacher-card-shine" aria-hidden="true"></div>
+      <div class="teacher-card-inner">
+        <div class="teacher-photo-wrap">
+          <span class="teacher-photo-ring" aria-hidden="true"></span>
+          ${img}
+        </div>
+        <div class="teacher-info">
+          <h3>${escapeHtml(t.fullName)}</h3>
+          ${t.centerName ? `<span class="teacher-center-pill">${escapeHtml(t.centerName)}</span>` : ''}
+          ${t.role ? `<p class="teacher-role">${escapeHtml(t.role)}</p>` : ''}
+          ${t.experience ? `<p class="teacher-exp"><span class="teacher-exp-icon">✦</span>${escapeHtml(t.experience)}</p>` : ''}
+          ${t.bio ? `<p class="teacher-bio">${escapeHtml(t.bio)}</p>` : ''}
+        </div>
+      </div>
     </article>`;
   }).join('');
+  observeReveal(grid);
 }
 
 function renderCenters(centers) {
