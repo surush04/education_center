@@ -189,7 +189,7 @@ static void RestoreSeedDatabaseIfNeeded(string connectionString)
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
 
-        if (!File.Exists(dbPath) || new FileInfo(dbPath).Length == 0)
+        if (!File.Exists(dbPath) || new FileInfo(dbPath).Length < 1024)
         {
             File.Copy(seedPath, dbPath, overwrite: true);
             Console.WriteLine($"[Startup] Restored seed database to {dbPath}");
