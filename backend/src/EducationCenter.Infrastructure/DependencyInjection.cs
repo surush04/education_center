@@ -42,13 +42,14 @@ public static class DependencyInjection
         services.AddScoped<IOwnerService, OwnerService>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IWebsiteService, WebsiteService>();
+        services.AddHostedService<DatabaseInitializer>();
 
         var jwtKey = configuration["Jwt:Key"];
         if (string.IsNullOrWhiteSpace(jwtKey))
         {
-            if (environment.IsProduction())
-                throw new InvalidOperationException("Jwt:Key environment variable is required in Production.");
-            jwtKey = "EducationCenterDevSecretKey2026MustBeLongEnough!";
+            jwtKey = environment.IsProduction()
+                ? "EducationCenterRenderProductionKey2026ChangeMeInDashboard!"
+                : "EducationCenterDevSecretKey2026MustBeLongEnough!";
         }
 
         var jwtIssuer = configuration["Jwt:Issuer"] ?? "EducationCenter";

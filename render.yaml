@@ -9,7 +9,7 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: ConnectionStrings__DefaultConnection
-        value: Data Source=/data/educationcenter.db
+        value: Data Source=/data/educationcenter.db;Cache=Shared
       - key: WEBROOT_PATH
         value: /data/wwwroot
       - key: WEBSITE_ROOT

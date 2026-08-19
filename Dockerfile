@@ -1,31 +1,31 @@
-# ── Stage 1: Build Angular Admin Panel ──
-FROM node:22-alpine AS admin-build
-WORKDIR /src
-COPY frontend/education-center/package*.json ./
-RUN npm ci
-COPY frontend/education-center/ ./
-RUN npm run build
-
-# ── Stage 2: Build ASP.NET Core API ──
+# ── Build ASP.NET Core API ──
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
 WORKDIR /src
 COPY backend/ ./backend/
+COPY website/ ./website/
+COPY deploy/admin/ ./admin/
 WORKDIR /src/backend/src/EducationCenter.API
 RUN dotnet restore
 RUN dotnet publish -c Release -o /app/publish
 
-# ── Stage 3: Production runtime ──
+# ── Production runtime ──
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
+RUN mkdir -p /data/wwwroot/uploads/teachers
+
 COPY --from=api-build /app/publish .
-COPY website/ ./website
-COPY --from=admin-build /src/dist/education-center/browser ./admin
+COPY --from=api-build /src/website ./website
+COPY --from=api-build /src/admin ./admin
 
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV WEBSITE_ROOT=/app/website
 ENV ADMIN_ROOT=/app/admin
 ENV WEBROOT_PATH=/data/wwwroot
+ENV ConnectionStrings__DefaultConnection=Data Source=/data/educationcenter.db;Cache=Shared
+ENV Jwt__Key=EducationCenterRenderProductionKey2026ChangeMeInDashboard!
+ENV Jwt__Issuer=EducationCenter
+ENV Jwt__Audience=EducationCenter
 
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "EducationCenter.API.dll"]

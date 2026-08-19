@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
-using EducationCenter.Application.Interfaces;
 using EducationCenter.Infrastructure;
 using EducationCenter.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
+
+EnsureDataDirectories();
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -50,16 +50,6 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    var finance = scope.ServiceProvider.GetRequiredService<IFinanceService>();
-    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-    var resetDb = config.GetValue("Seed:ResetDatabase", false);
-    await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(db, finance, resetDb);
-}
 
 if (app.Environment.IsDevelopment())
 {
@@ -126,6 +116,22 @@ app.MapGet("/health", () => Results.Ok(new
 }));
 
 app.Run();
+
+static void EnsureDataDirectories()
+{
+    foreach (var dir in new[] { "/data", "/data/wwwroot", "/data/wwwroot/uploads/teachers" })
+    {
+        try
+        {
+            if (!Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[Startup] Could not create directory {dir}: {ex.Message}");
+        }
+    }
+}
 
 static string? ResolvePath(string envKey, IWebHostEnvironment env, string folderName)
 {

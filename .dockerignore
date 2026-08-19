@@ -7,7 +7,6 @@
 **/educationcenter.db
 **/educationcenter.db-*
 frontend/education-center/dist
-deploy/admin
 *.md
 !DEPLOYMENT.md
 terminals/
