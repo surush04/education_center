@@ -17,7 +17,7 @@ services:
       - key: ADMIN_ROOT
         value: /app/admin
       - key: Jwt__Key
-        sync: false
+        value: EducationCenterRenderProductionKey2026ChangeMeInDashboard!
       - key: Jwt__Issuer
         value: EducationCenter
       - key: Jwt__Audience

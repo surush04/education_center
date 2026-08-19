@@ -7,6 +7,13 @@ using Microsoft.Extensions.FileProviders;
 
 EnsureDataDirectories();
 var databaseConnectionString = EnsureDatabaseConnectionString();
+RestoreSeedDatabaseIfNeeded(databaseConnectionString);
+
+if (args.Contains("--bootstrap-database"))
+{
+    await RunDatabaseBootstrapAsync(args);
+    return;
+}
 
 var webRootPath = Environment.GetEnvironmentVariable("WEBROOT_PATH");
 if (!string.IsNullOrWhiteSpace(webRootPath))
@@ -55,27 +62,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-var dbReady = false;
-string? dbError = null;
-try
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    var finance = scope.ServiceProvider.GetRequiredService<IFinanceService>();
-    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-    var resetDb = config.GetValue("Seed:ResetDatabase", false);
-
-    Console.WriteLine("[Startup] Running database migrations...");
-    await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(db, finance, resetDb);
-    dbReady = await db.Database.CanConnectAsync();
-    Console.WriteLine($"[Startup] Database ready: {databaseConnectionString}");
-}
-catch (Exception ex)
-{
-    dbError = ex.Message;
-    Console.Error.WriteLine($"[Startup] Database initialization failed: {ex}");
-}
+var (dbReady, dbError) = await InitializeDatabaseAsync(app);
 
 if (app.Environment.IsDevelopment())
 {
@@ -149,6 +136,82 @@ app.MapGet("/health", async (ApplicationDbContext db) =>
 });
 
 app.Run();
+
+static async Task RunDatabaseBootstrapAsync(string[] args)
+{
+    var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args });
+    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+    var app = builder.Build();
+    var (ok, error) = await InitializeDatabaseAsync(app);
+    if (!ok)
+    {
+        Console.Error.WriteLine($"[Bootstrap] Failed: {error}");
+        Environment.Exit(1);
+    }
+
+    Console.WriteLine("[Bootstrap] Database created successfully.");
+}
+
+static async Task<(bool ok, string? error)> InitializeDatabaseAsync(WebApplication app)
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var finance = scope.ServiceProvider.GetRequiredService<IFinanceService>();
+        var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var resetDb = config.GetValue("Seed:ResetDatabase", false);
+
+        Console.WriteLine("[Startup] Running database migrations...");
+        await db.Database.MigrateAsync();
+        await DbSeeder.SeedAsync(db, finance, resetDb);
+        var canConnect = await db.Database.CanConnectAsync();
+        Console.WriteLine($"[Startup] Database ready ({canConnect}).");
+        return (canConnect, null);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"[Startup] Database initialization failed: {ex}");
+        return (false, ex.Message);
+    }
+}
+
+static void RestoreSeedDatabaseIfNeeded(string connectionString)
+{
+    var dbPath = ExtractSqlitePath(connectionString);
+    var seedPath = Path.Combine(AppContext.BaseDirectory, "seed", "educationcenter.db");
+    if (dbPath is null || !File.Exists(seedPath))
+        return;
+
+    try
+    {
+        var directory = Path.GetDirectoryName(dbPath);
+        if (!string.IsNullOrWhiteSpace(directory))
+            Directory.CreateDirectory(directory);
+
+        if (!File.Exists(dbPath) || new FileInfo(dbPath).Length == 0)
+        {
+            File.Copy(seedPath, dbPath, overwrite: true);
+            Console.WriteLine($"[Startup] Restored seed database to {dbPath}");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"[Startup] Could not restore seed database: {ex.Message}");
+    }
+}
+
+static string? ExtractSqlitePath(string connectionString)
+{
+    foreach (var part in connectionString.Split(';'))
+    {
+        var trimmed = part.Trim();
+        if (trimmed.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
+            return trimmed["Data Source=".Length..].Trim();
+    }
+
+    return null;
+}
 
 static string EnsureDatabaseConnectionString()
 {

@@ -1,4 +1,4 @@
-# ── Build ASP.NET Core API ──
+# ── Build ASP.NET Core API + seed database ──
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
 WORKDIR /src
 COPY backend/ ./backend/
@@ -8,13 +8,19 @@ WORKDIR /src/backend/src/EducationCenter.API
 RUN dotnet restore
 RUN dotnet publish -c Release -o /app/publish
 
+WORKDIR /app/publish
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ConnectionStrings__DefaultConnection=Data Source=/app/seed/educationcenter.db
+RUN mkdir -p /app/seed && dotnet EducationCenter.API.dll --bootstrap-database
+
 # ── Production runtime ──
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
-RUN mkdir -p /data/wwwroot/uploads/teachers
+RUN mkdir -p /data/wwwroot/uploads/teachers /app/seed
 
 COPY --from=api-build /app/publish .
+COPY --from=api-build /app/seed/educationcenter.db /app/seed/educationcenter.db
 COPY --from=api-build /src/website ./website
 COPY --from=api-build /src/admin ./admin
 
