@@ -3,19 +3,20 @@ using EducationCenter.Infrastructure;
 using EducationCenter.Infrastructure.Persistence;
 using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
-
 EnsureDataDirectories();
-
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 var webRootPath = Environment.GetEnvironmentVariable("WEBROOT_PATH");
 if (!string.IsNullOrWhiteSpace(webRootPath))
-{
     Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "teachers"));
-    builder.WebHost.UseWebRoot(webRootPath);
-}
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = string.IsNullOrWhiteSpace(webRootPath) ? null : webRootPath
+});
+
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -62,23 +63,19 @@ app.UseCors("AllowFrontend");
 var adminRoot = ResolvePath("ADMIN_ROOT", app.Environment, "admin");
 var websiteRoot = ResolvePath("WEBSITE_ROOT", app.Environment, "website");
 
+Console.WriteLine($"[Startup] ContentRoot={app.Environment.ContentRootPath}");
+Console.WriteLine($"[Startup] AdminRoot={(adminRoot ?? "NOT FOUND")}");
+Console.WriteLine($"[Startup] WebsiteRoot={(websiteRoot ?? "NOT FOUND")}");
+
 if (adminRoot is not null)
 {
     var adminFiles = new PhysicalFileProvider(adminRoot);
     app.MapGet("/admin", () => Results.Redirect("/admin/"));
-    app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/admin"), branch =>
+    app.Map("/admin", adminApp =>
     {
-        branch.UseDefaultFiles(new DefaultFilesOptions
-        {
-            FileProvider = adminFiles,
-            RequestPath = "/admin"
-        });
-        branch.UseStaticFiles(new StaticFileOptions
-        {
-            FileProvider = adminFiles,
-            RequestPath = "/admin"
-        });
-        branch.Run(async ctx =>
+        adminApp.UseDefaultFiles(new DefaultFilesOptions { FileProvider = adminFiles });
+        adminApp.UseStaticFiles(new StaticFileOptions { FileProvider = adminFiles });
+        adminApp.Run(async ctx =>
         {
             ctx.Response.ContentType = "text/html; charset=utf-8";
             await ctx.Response.SendFileAsync(Path.Combine(adminRoot, "index.html"));
