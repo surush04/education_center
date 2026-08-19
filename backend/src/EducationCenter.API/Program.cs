@@ -1,9 +1,12 @@
 using System.Text.Json.Serialization;
+using EducationCenter.Application.Interfaces;
 using EducationCenter.Infrastructure;
 using EducationCenter.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
 EnsureDataDirectories();
+var databaseConnectionString = EnsureDatabaseConnectionString();
 
 var webRootPath = Environment.GetEnvironmentVariable("WEBROOT_PATH");
 if (!string.IsNullOrWhiteSpace(webRootPath))
@@ -51,6 +54,28 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+var dbReady = false;
+string? dbError = null;
+try
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    var finance = scope.ServiceProvider.GetRequiredService<IFinanceService>();
+    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+    var resetDb = config.GetValue("Seed:ResetDatabase", false);
+
+    Console.WriteLine("[Startup] Running database migrations...");
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db, finance, resetDb);
+    dbReady = await db.Database.CanConnectAsync();
+    Console.WriteLine($"[Startup] Database ready: {databaseConnectionString}");
+}
+catch (Exception ex)
+{
+    dbError = ex.Message;
+    Console.Error.WriteLine($"[Startup] Database initialization failed: {ex}");
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -101,18 +126,68 @@ app.MapControllers();
 var connectionString = app.Configuration.GetConnectionString("DefaultConnection") ?? "";
 var dbProvider = DatabaseProviderExtensions.IsSqlServerConnection(connectionString) ? "sqlserver" : "sqlite";
 
-app.MapGet("/health", () => Results.Ok(new
+app.MapGet("/health", async (ApplicationDbContext db) =>
 {
-    ok = true,
-    status = "healthy",
-    environment = app.Environment.EnvironmentName,
-    database = dbProvider,
-    admin = adminRoot is not null,
-    website = websiteRoot is not null,
-    timestamp = DateTime.UtcNow
-}));
+    var canConnect = false;
+    if (dbReady)
+    {
+        try { canConnect = await db.Database.CanConnectAsync(); } catch { /* ignore */ }
+    }
+
+    return Results.Ok(new
+    {
+        ok = dbReady && canConnect,
+        status = dbReady && canConnect ? "healthy" : "degraded",
+        environment = app.Environment.EnvironmentName,
+        database = dbProvider,
+        databaseReady = dbReady && canConnect,
+        databaseError = dbError,
+        admin = adminRoot is not null,
+        website = websiteRoot is not null,
+        timestamp = DateTime.UtcNow
+    });
+});
 
 app.Run();
+
+static string EnsureDatabaseConnectionString()
+{
+    var existing = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+    if (!string.IsNullOrWhiteSpace(existing))
+    {
+        var cleaned = existing.Split(';')[0].Trim();
+        if (cleaned.Contains('='))
+        {
+            Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", cleaned);
+            Console.WriteLine($"[Startup] Database connection: {cleaned}");
+            return cleaned;
+        }
+    }
+
+    foreach (var dir in new[] { "/data", "/app" })
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            var probe = Path.Combine(dir, ".write-test");
+            File.WriteAllText(probe, "1");
+            File.Delete(probe);
+            var conn = $"Data Source={Path.Combine(dir, "educationcenter.db")}";
+            Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", conn);
+            Console.WriteLine($"[Startup] Database connection: {conn}");
+            return conn;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Startup] DB path not writable: {dir} ({ex.Message})");
+        }
+    }
+
+    var fallback = "Data Source=/app/educationcenter.db";
+    Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", fallback);
+    Console.WriteLine($"[Startup] Database connection fallback: {fallback}");
+    return fallback;
+}
 
 static void EnsureDataDirectories()
 {

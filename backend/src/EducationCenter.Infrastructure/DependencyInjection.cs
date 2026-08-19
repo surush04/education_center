@@ -42,7 +42,6 @@ public static class DependencyInjection
         services.AddScoped<IOwnerService, OwnerService>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IWebsiteService, WebsiteService>();
-        services.AddHostedService<DatabaseInitializer>();
 
         var jwtKey = configuration["Jwt:Key"];
         if (string.IsNullOrWhiteSpace(jwtKey))

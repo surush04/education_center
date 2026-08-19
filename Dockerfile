@@ -22,7 +22,7 @@ ENV ASPNETCORE_ENVIRONMENT=Production
 ENV WEBSITE_ROOT=/app/website
 ENV ADMIN_ROOT=/app/admin
 ENV WEBROOT_PATH=/data/wwwroot
-ENV ConnectionStrings__DefaultConnection=Data Source=/data/educationcenter.db;Cache=Shared
+ENV ConnectionStrings__DefaultConnection=Data Source=/data/educationcenter.db
 ENV Jwt__Key=EducationCenterRenderProductionKey2026ChangeMeInDashboard!
 ENV Jwt__Issuer=EducationCenter
 ENV Jwt__Audience=EducationCenter
