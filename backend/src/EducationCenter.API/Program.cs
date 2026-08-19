@@ -21,11 +21,32 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? Array.Empty<string>();
+allowedOrigins = allowedOrigins.Where(o => !string.IsNullOrWhiteSpace(o)).Distinct().ToArray();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
-        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
+    {
+        if (allowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        }
+        else if (builder.Environment.IsDevelopment())
+        {
+            policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+        }
+        else
+        {
+            policy.SetIsOriginAllowed(_ => false);
+        }
+    });
 });
 
 var app = builder.Build();
@@ -89,11 +110,19 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+var connectionString = app.Configuration.GetConnectionString("DefaultConnection") ?? "";
+var dbProvider = DatabaseProviderExtensions.IsSqlServerConnection(connectionString) ? "sqlserver" : "sqlite";
+
 app.MapGet("/health", () => Results.Ok(new
 {
     ok = true,
+    status = "healthy",
+    environment = app.Environment.EnvironmentName,
+    database = dbProvider,
     admin = adminRoot is not null,
-    website = websiteRoot is not null
+    website = websiteRoot is not null,
+    timestamp = DateTime.UtcNow
 }));
 
 app.Run();

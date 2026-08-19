@@ -9,15 +9,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="js/config.js"></script>
+  <style>
+    /* Hero must never stay invisible while CSS/JS loads */
+    .hero .anim-item { opacity: 1 !important; transform: none !important; }
+    /* Header always visible */
+    .site-header { transform: none !important; opacity: 1 !important; }
+  </style>
 </head>
 <body>
+  <script>document.body.classList.add('page-loaded')</script>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="orb orb-1" aria-hidden="true"></div>
   <div class="orb orb-2" aria-hidden="true"></div>
   <div class="orb orb-3" aria-hidden="true"></div>
 
-  <header class="site-header" id="top">
+  <header class="site-header anim-header" id="top">
     <div class="container header-bar">
       <a class="logo" href="#top">
         <img src="assets/logo.png" alt="British School" class="logo-img" />
@@ -45,27 +53,27 @@
         </button>
       </div>
     </div>
-
-    <div class="mobile-overlay" id="navBackdrop" aria-hidden="true"></div>
-    <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
-      <nav class="mobile-nav" aria-label="Mobile">
-        <a href="#about" data-i18n="nav.about">Дар бораи мо</a>
-        <a href="#courses" data-i18n="nav.courses">Курсҳо</a>
-        <a href="#teachers" data-i18n="nav.teachers">Муаллимон</a>
-        <a href="#reviews" data-i18n="nav.reviews">Шарҳҳо</a>
-        <a href="#contact" data-i18n="nav.contact">Тамос</a>
-      </nav>
-      <div class="mobile-menu-foot">
-        <span class="mobile-lang-label" data-i18n="nav.language">Забон</span>
-        <div class="lang-switch lang-switch--mobile" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" data-lang="tg">TG</button>
-          <button type="button" class="lang-btn" data-lang="ru">RU</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
-        </div>
-        <a class="btn btn-primary btn-full mobile-cta" href="#contact" data-i18n="nav.enroll">Сабти ном</a>
-      </div>
-    </aside>
   </header>
+
+  <div class="mobile-overlay" id="navBackdrop" aria-hidden="true"></div>
+  <aside class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-nav" aria-label="Mobile">
+      <a href="#about" data-i18n="nav.about">Дар бораи мо</a>
+      <a href="#courses" data-i18n="nav.courses">Курсҳо</a>
+      <a href="#teachers" data-i18n="nav.teachers">Муаллимон</a>
+      <a href="#reviews" data-i18n="nav.reviews">Шарҳҳо</a>
+      <a href="#contact" data-i18n="nav.contact">Тамос</a>
+    </nav>
+    <div class="mobile-menu-foot">
+      <span class="mobile-lang-label" data-i18n="nav.language">Забон</span>
+      <div class="lang-switch lang-switch--mobile" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="tg">TG</button>
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a class="btn btn-primary btn-full mobile-cta" href="#contact" data-i18n="nav.enroll">Сабти ном</a>
+    </div>
+  </aside>
 
   <main>
     <section class="hero">
@@ -74,26 +82,26 @@
         <div class="hero-glow"></div>
       </div>
       <div class="container hero-grid">
-        <div class="hero-copy reveal">
-          <div class="badge" data-i18n="hero.badge">British School · №1 дар забони англисӣ</div>
-          <div class="hero-trust">
+        <div class="hero-copy">
+          <div class="anim-item badge" style="--d:0" data-i18n="hero.badge">British School · №1 дар забони англисӣ</div>
+          <div class="anim-item hero-trust" style="--d:1">
             <span data-i18n="hero.trust1">Round-Up</span>
             <span data-i18n="hero.trust2">IELTS</span>
             <span data-i18n="hero.trust3">3 шаҳр</span>
           </div>
-          <h1>
+          <h1 class="anim-item" style="--d:2">
             <span data-i18n="hero.title1">Забони англисиро</span>
             <em data-i18n="hero.title2">бо стандартҳои</em>
             <span data-i18n="hero.title3">Бритониё омӯзед</span>
           </h1>
-          <p class="hero-lead" data-i18n="hero.lead">
+          <p class="anim-item hero-lead" style="--d:3" data-i18n="hero.lead">
             Маркази мо барои ҳар синну сатҳ — аз нол то IELTS. Гурӯҳҳои хурд, барномаи замонавӣ ва муаллимони сертификатдошта.
           </p>
-          <div class="hero-cta">
+          <div class="anim-item hero-cta" style="--d:4">
             <a class="btn btn-primary btn-lg" href="#contact" data-i18n="hero.cta1">Мушовирии ройгон</a>
             <a class="btn btn-outline btn-outline-light btn-lg" href="#courses" data-i18n="hero.cta2">Курсҳоро бинед</a>
           </div>
-          <div class="hero-stats">
+          <div class="anim-item hero-stats" style="--d:5">
             <div class="stat" data-stat="students">
               <strong>—</strong>
               <span data-i18n="hero.stat1">Донишҷӯ</span>
@@ -112,43 +120,53 @@
             </div>
           </div>
         </div>
-        <div class="hero-visual reveal delay-1">
-          <div class="hero-card main-card">
-            <div class="card-top">
-              <span class="live-dot"></span>
-              <span data-i18n="hero.live">Дарси зинда — General English</span>
-            </div>
-            <div class="progress-ring">
-              <svg viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="52" class="ring-bg"/>
-                <circle cx="60" cy="60" r="52" class="ring-fill"/>
-              </svg>
-              <div class="ring-label">
-                <strong>B2</strong>
-                <small data-i18n="hero.level">Сатҳ</small>
+        <div class="hero-visual anim-item anim-scale" style="--d:4">
+          <div class="hero-visual-glow" aria-hidden="true"></div>
+          <div class="hero-showcase">
+            <div class="hero-card main-card">
+              <div class="card-top">
+                <span class="live-dot"></span>
+                <span data-i18n="hero.live">Дарси Round-Up — Elementary</span>
+              </div>
+              <div class="main-card-inner">
+                <div class="progress-ring">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="52" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="52" class="ring-fill"/>
+                  </svg>
+                  <div class="ring-label">
+                    <strong>B2</strong>
+                    <small data-i18n="hero.level">Сатҳ</small>
+                  </div>
+                </div>
+                <div class="card-metrics">
+                  <div><span data-i18n="hero.metric1">Ҳузур</span><strong>94%</strong></div>
+                  <div><span data-i18n="hero.metric2">Супориш</span><strong>12/15</strong></div>
+                </div>
               </div>
             </div>
-            <div class="card-metrics">
-              <div><span data-i18n="hero.metric1">Ҳузур</span><strong>94%</strong></div>
-              <div><span data-i18n="hero.metric2">Супориш</span><strong>12/15</strong></div>
-            </div>
-          </div>
-          <div class="hero-card float-card fc-1">
-            <span>🎯</span>
-            <div>
-              <strong data-i18n="hero.float1">IELTS 7.0</strong>
-              <small data-i18n="hero.float1sub">Ҳадафи моҳ</small>
-            </div>
-          </div>
-          <div class="hero-card float-card fc-2">
-            <span>⭐</span>
-            <div>
-              <strong>4.9/5</strong>
-              <small data-i18n="hero.float2">Баҳои донишҷӯён</small>
+            <div class="hero-float-row">
+              <div class="hero-card float-card">
+                <span class="float-icon">🎯</span>
+                <div>
+                  <strong data-i18n="hero.float1">IELTS 7.0</strong>
+                  <small data-i18n="hero.float1sub">Ҳадафи моҳ</small>
+                </div>
+              </div>
+              <div class="hero-card float-card">
+                <span class="float-icon">⭐</span>
+                <div>
+                  <strong>4.9/5</strong>
+                  <small data-i18n="hero.float2">Баҳои донишҷӯён</small>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+      <a href="#about" class="hero-scroll" aria-label="Scroll down">
+        <span class="hero-scroll-line"></span>
+      </a>
     </section>
 
     <section class="marquee" aria-hidden="true">
@@ -160,34 +178,57 @@
         <div class="section-head reveal">
           <p class="eyebrow" data-i18n="about.eyebrow">Чаро мо?</p>
           <h2 data-i18n="about.title">Чаро мо интихоб мешавем?</h2>
-          <p class="section-desc" data-i18n="about.subtitle">Маркази омӯзиши бо стандартҳои байналмилалӣ ва муаллимони таҷрибадор.</p>
+          <p class="section-desc" data-i18n="about.subtitle">6 далили асосӣ, ки British School-ро барои омӯзиши забони англисӣ интихоби аввал месозад.</p>
         </div>
-        <div class="bento">
-          <article class="bento-item bi-lg reveal">
-            <div class="bi-icon">📚</div>
-            <h3 data-i18n="about.f1title">Round-Up — барномаи ҷаҳонӣ</h3>
-            <p data-i18n="about.f1text">Китобҳои Round-Up барои грамматика, луғат ва навиштан — аз Elementary то Upper-Intermediate.</p>
+        <div class="why-grid">
+          <article class="why-card why-card--hero reveal-up" style="--i:0">
+            <div class="why-icon">📚</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f1title">Round-Up — барномаи ҷаҳонӣ</h3>
+              <p data-i18n="about.f1text">Китобҳои Round-Up барои грамматика, луғат ва навиштан — аз Elementary то Upper-Intermediate.</p>
+            </div>
           </article>
-          <article class="bento-item reveal delay-1">
-            <div class="bi-icon">👥</div>
-            <h3 data-i18n="about.f2title">Гурӯҳи хурд — 12 нафар</h3>
-            <p data-i18n="about.f2text">Ҳар донишҷӯ фазои кофӣ барои суханронӣ, feedback ва пешрафти шахсӣ дорад.</p>
+          <article class="why-card reveal-up" style="--i:1">
+            <div class="why-icon">👥</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f2title">Гурӯҳи хурд — 12 нафар</h3>
+              <p data-i18n="about.f2text">Ҳар донишҷӯ вақти кофӣ барои суханронӣ, feedback ва пешрафти шахсӣ дорад.</p>
+            </div>
           </article>
-          <article class="bento-item reveal delay-2">
-            <div class="bi-icon">🌍</div>
-            <h3 data-i18n="about.f3title">3 забон — 3 шаҳр</h3>
-            <p data-i18n="about.f3text">Тоҷикӣ, русӣ, англисӣ. Филиалҳо дар Душанбе, Кӯлоб ва Хуҷанд.</p>
+          <article class="why-card reveal-up" style="--i:2">
+            <div class="why-icon">🎓</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f5title">Муаллимони сертификатдошта</h3>
+              <p data-i18n="about.f5text">CELTA, IELTS trainer ва таҷрибаи амалиёти омӯзиши забони англисӣ.</p>
+            </div>
           </article>
-          <article class="bento-item bi-wide reveal">
-            <div class="bi-icon">📊</div>
-            <h3 data-i18n="about.f4title">Натиҷаи шаффоф</h3>
-            <p data-i18n="about.f4text">Ҳузур, пешрафт ва пардохтро онлайн мебинед — барои донишҷӯ ва волидайн.</p>
+          <article class="why-card reveal-up" style="--i:3">
+            <div class="why-icon">🌍</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f3title">3 забон — 3 шаҳр</h3>
+              <p data-i18n="about.f3text">Тоҷикӣ, русӣ, англисӣ. Филиалҳо дар Душанбе, Кӯлоб ва Хуҷанд.</p>
+            </div>
+          </article>
+          <article class="why-card reveal-up" style="--i:4">
+            <div class="why-icon">📝</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f6title">IELTS ва mock test</h3>
+              <p data-i18n="about.f6text">Омодагии пурра: стратегия, навиштан, speaking ва имтихонҳои намунавӣ.</p>
+            </div>
+          </article>
+          <article class="why-card reveal-up" style="--i:5">
+            <div class="why-icon">📊</div>
+            <div class="why-card-body">
+              <h3 data-i18n="about.f4title">Натиҷаи шаффоф</h3>
+              <p data-i18n="about.f4text">Ҳузур, пешрафт ва пардохтро онлайн — барои донишҷӯ ва волидайн.</p>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="courses">
+    <section class="section section-courses section-alt" id="courses">
+      <div class="courses-bg" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow" data-i18n="courses.eyebrow">Курсҳо</p>
@@ -208,8 +249,7 @@
           <h2 data-i18n="teachers.title">Муаллимони сертификатдошта</h2>
           <p class="section-desc" data-i18n="teachers.subtitle">Командаи касбӣ бо таҷрибаи амалиётӣ дар омӯзиши забони англисӣ.</p>
         </div>
-        <div class="teacher-scroll-hint" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="teacher-grid" id="teacherGrid">
+        <div class="teacher-carousel reveal" id="teacherCarousel" aria-live="polite">
           <!-- loaded from API -->
         </div>
       </div>
@@ -223,17 +263,17 @@
           <p class="section-desc" data-i18n="reviews.subtitle">Натиҷаҳои воқеӣ аз донишҷӯёни British School.</p>
         </div>
         <div class="review-grid">
-          <blockquote class="review-card reveal">
+          <blockquote class="review-card reveal-up" style="--i:0">
             <div class="review-stars" aria-hidden="true">★★★★★</div>
             <p data-i18n="reviews.r1">"Дар 6 моҳ аз A2 ба B2 рафтам. Муаллимон хеле сабр ва касбӣ ҳастанд."</p>
             <footer><strong>Malika T.</strong><span>General English</span></footer>
           </blockquote>
-          <blockquote class="review-card reveal delay-1 featured-review">
+          <blockquote class="review-card reveal-up featured-review" style="--i:1">
             <div class="review-stars" aria-hidden="true">★★★★★</div>
             <p data-i18n="reviews.r2">"IELTS 6.5 гирифтам — mock test-ҳо хелӣ кӯмак карданд."</p>
             <footer><strong>Jamshed A.</strong><span>IELTS Intensive</span></footer>
           </blockquote>
-          <blockquote class="review-card reveal delay-2">
+          <blockquote class="review-card reveal-up" style="--i:2">
             <div class="review-stars" aria-hidden="true">★★★★★</div>
             <p data-i18n="reviews.r3">"Писарам 10-сола хеле бо шавқ меравад. Kids Club — беҳтарин интихоб!"</p>
             <footer><strong>Dilnoza K.</strong><span>Parent</span></footer>
@@ -243,16 +283,16 @@
     </section>
 
     <section class="cta-band">
-      <div class="container cta-inner reveal">
-        <h2 data-i18n="cta.title">Омодаед, ки сатҳи худро sanҷед?</h2>
-        <p data-i18n="cta.text">Мушовирии ройгон + тести сатҳ — ҳамин ҳафта</p>
-        <a class="btn btn-white btn-lg" href="#contact" data-i18n="cta.btn">Сабти ном</a>
+      <div class="container cta-inner">
+        <h2 class="reveal-up" style="--i:0" data-i18n="cta.title">Омодаед, ки сатҳи худро sanҷед?</h2>
+        <p class="reveal-up" style="--i:1" data-i18n="cta.text">Мушовирии ройгон + тести сатҳ — ҳамин ҳафта</p>
+        <a class="btn btn-white btn-lg reveal-up" style="--i:2" href="#contact" data-i18n="cta.btn">Сабти ном</a>
       </div>
     </section>
 
     <section class="section section-alt" id="contact">
       <div class="container contact-grid">
-        <div class="contact-info reveal">
+        <div class="contact-info reveal-left">
           <p class="eyebrow" data-i18n="contact.eyebrow">Тамос</p>
           <h2 data-i18n="contact.title">Бо мо тамос гиред</h2>
           <p class="contact-desc" data-i18n="contact.desc">Ном ва телефони худро гузоред — мо бо шумо тамос мегирем.</p>
@@ -264,7 +304,7 @@
             <li><span>✉️</span><div><strong>Email</strong><br/><a href="mailto:dushanbe@britishschool.tj" id="mainEmail">dushanbe@britishschool.tj</a></div></li>
           </ul>
         </div>
-        <form class="contact-form reveal delay-1" id="contactForm">
+        <form class="contact-form reveal-right" id="contactForm">
           <h3 class="form-title" data-i18n="form.register">Сабти ном</h3>
           <label>
             <span data-i18n="form.name">Номи пурра</span>

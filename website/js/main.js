@@ -1,3 +1,6 @@
+// Show hero content immediately (before other scripts run)
+document.body.classList.add('page-loaded');
+
 // Header scroll + progress
 const header = document.querySelector('.site-header');
 const scrollProgress = document.getElementById('scrollProgress');
@@ -24,20 +27,34 @@ const mobileMenu = document.getElementById('mobileMenu');
 const navBackdrop = document.getElementById('navBackdrop');
 
 function setMenuOpen(open) {
-  mobileMenu?.classList.toggle('open', open);
-  menuToggle?.classList.toggle('open', open);
+  if (!mobileMenu || !menuToggle) return;
+  mobileMenu.classList.toggle('open', open);
+  menuToggle.classList.toggle('open', open);
   navBackdrop?.classList.toggle('visible', open);
-  menuToggle?.setAttribute('aria-expanded', String(open));
-  mobileMenu?.setAttribute('aria-hidden', String(!open));
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  mobileMenu.setAttribute('aria-hidden', String(!open));
   navBackdrop?.setAttribute('aria-hidden', String(!open));
+  document.body.classList.toggle('menu-open', open);
   document.body.style.overflow = open ? 'hidden' : '';
 }
 
-menuToggle?.addEventListener('click', () => setMenuOpen(!mobileMenu?.classList.contains('open')));
+if (menuToggle && mobileMenu) {
+  menuToggle.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuOpen(!mobileMenu.classList.contains('open'));
+  });
+}
+
 navBackdrop?.addEventListener('click', () => setMenuOpen(false));
 
 document.querySelectorAll('.mobile-nav a, .mobile-cta').forEach(a => {
   a.addEventListener('click', () => setMenuOpen(false));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setMenuOpen(false);
 });
 
 // Scroll reveal
@@ -51,7 +68,7 @@ const revealObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
 function observeReveal(container) {
-  container?.querySelectorAll('.reveal, .reveal-left, .reveal-scale, .reveal-up').forEach((el, i) => {
+  container?.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-up').forEach((el, i) => {
     if (!el.style.transitionDelay && !el.style.getPropertyValue('--i')) {
       el.style.transitionDelay = `${Math.min(i * 0.08, 0.4)}s`;
     }
@@ -59,7 +76,7 @@ function observeReveal(container) {
   });
 }
 
-document.querySelectorAll('.reveal, .reveal-left, .reveal-scale, .reveal-up').forEach(el => {
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-up').forEach(el => {
   revealObserver.observe(el);
 });
 
@@ -100,6 +117,8 @@ const formNote = document.getElementById('formNote');
 const formError = document.getElementById('formError');
 
 function apiBase() {
+  const configured = window.APP_CONFIG?.apiUrl?.trim();
+  if (configured) return configured.replace(/\/$/, '');
   if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
     return window.location.origin;
   }
@@ -123,10 +142,12 @@ function photoUrl(url) {
 function showSkeleton() {
   const skel = '<div class="skeleton-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>';
   const courseGrid = document.getElementById('courseGrid');
-  const teacherGrid = document.getElementById('teacherGrid');
+  const teacherCarousel = document.getElementById('teacherCarousel');
   const centersList = document.getElementById('centersList');
   if (courseGrid && !courseGrid.children.length) courseGrid.innerHTML = skel;
-  if (teacherGrid && !teacherGrid.children.length) teacherGrid.innerHTML = skel;
+  if (teacherCarousel && !teacherCarousel.querySelector('.teacher-carousel-shell')) {
+    teacherCarousel.innerHTML = '<div class="teacher-carousel-skeleton skeleton-card"></div>';
+  }
   if (centersList && !centersList.children.length) {
     centersList.innerHTML = '<li class="skeleton-card" style="height:72px;list-style:none"></li>'.repeat(3);
   }
@@ -140,7 +161,7 @@ async function loadSiteContent() {
   const lang = currentLang();
   if (isLoadingContent || (lang === lastLoadedLang && document.querySelector('.course-card'))) return;
 
-  const isFirstLoad = !document.querySelector('.course-card, .teacher-card, #centersList li:not(.skeleton-card)');
+  const isFirstLoad = !document.querySelector('.course-card, .teacher-carousel-shell, #centersList li:not(.skeleton-card)');
   if (isFirstLoad) showSkeleton();
 
   isLoadingContent = true;
@@ -165,58 +186,310 @@ async function loadSiteContent() {
 function showLoadError() {
   const msg = '<p class="load-error">Маълумот бор нашуд. Сайтро аз <a href="http://localhost:5080">localhost:5080</a> кушоед.</p>';
   const courseGrid = document.getElementById('courseGrid');
-  const teacherGrid = document.getElementById('teacherGrid');
+  const teacherCarousel = document.getElementById('teacherCarousel');
   if (courseGrid && !courseGrid.querySelector('.course-card')) courseGrid.innerHTML = msg;
-  if (teacherGrid && !teacherGrid.querySelector('.teacher-card')) teacherGrid.innerHTML = msg;
+  if (teacherCarousel && !teacherCarousel.querySelector('.teacher-carousel-shell')) teacherCarousel.innerHTML = msg;
+}
+
+const TEACHER_HUES = [42, 38, 45, 40, 35, 48];
+let teachersCache = [];
+let teacherIndex = 0;
+let teacherTransitioning = false;
+let teacherCarouselTimer = null;
+let teacherPhotoActive = 'A';
+
+function teacherPhotoHtml(t, i) {
+  const initial = (t.fullName || '?').trim()[0] || '?';
+  if (t.photoUrl) {
+    return `<img src="${photoUrl(t.photoUrl)}" alt="${escapeHtml(t.fullName)}" class="teacher-carousel-img" loading="eager" decoding="async" />`;
+  }
+  return `<div class="teacher-carousel-avatar" style="--hue:${TEACHER_HUES[i % TEACHER_HUES.length]}">${initial}</div>`;
+}
+
+function teacherInfoHtml(t) {
+  return `
+    ${t.centerName ? `<span class="teacher-center-pill">${escapeHtml(t.centerName)}</span>` : ''}
+    <h3 class="teacher-carousel-name">${escapeHtml(t.fullName)}</h3>
+    ${t.role ? `<p class="teacher-role">${escapeHtml(t.role)}</p>` : ''}
+    ${t.experience ? `<p class="teacher-exp"><span class="teacher-exp-icon">✦</span>${escapeHtml(t.experience)}</p>` : ''}
+    ${t.bio ? `<p class="teacher-bio">${escapeHtml(t.bio)}</p>` : ''}
+  `;
+}
+
+function renderTeachers(teachers) {
+  const root = document.getElementById('teacherCarousel');
+  if (!root || !teachers.length) return;
+
+  stopTeacherAutoplay();
+  teachersCache = teachers;
+  teacherIndex = 0;
+  teacherPhotoActive = 'A';
+  teacherTransitioning = false;
+
+  root.innerHTML = `
+    <div class="teacher-carousel-shell">
+      <div class="teacher-carousel-viewport" id="teacherViewport">
+        <div class="teacher-carousel-visual">
+          <div class="teacher-carousel-photo is-active" id="teacherPhotoA"></div>
+          <div class="teacher-carousel-photo" id="teacherPhotoB"></div>
+          <div class="teacher-carousel-frame" aria-hidden="true"></div>
+        </div>
+        <div class="teacher-carousel-panel">
+          <div class="teacher-carousel-info is-active" id="teacherInfoA"></div>
+          <div class="teacher-carousel-info" id="teacherInfoB"></div>
+        </div>
+      </div>
+    </div>
+    <div class="teacher-carousel-footer">
+      <div class="teacher-carousel-toolbar">
+        <button type="button" class="teacher-nav teacher-nav--prev" id="teacherPrev" aria-label="Previous">‹</button>
+        <div class="teacher-carousel-thumbs-track">
+          <div class="teacher-carousel-thumbs" id="teacherThumbs"></div>
+        </div>
+        <button type="button" class="teacher-nav teacher-nav--next" id="teacherNext" aria-label="Next">›</button>
+      </div>
+      <div class="teacher-carousel-meta">
+        <div class="teacher-carousel-progress" aria-hidden="true"><span id="teacherProgress"></span></div>
+        <div class="teacher-carousel-counter" id="teacherCounter"></div>
+      </div>
+    </div>
+  `;
+
+  const thumbs = document.getElementById('teacherThumbs');
+  thumbs.innerHTML = teachers.map((t, i) => {
+    const initial = (t.fullName || '?').trim()[0] || '?';
+    const inner = t.photoUrl
+      ? `<img src="${photoUrl(t.photoUrl)}" alt="" loading="lazy" decoding="async" />`
+      : `<span class="teacher-thumb-letter">${initial}</span>`;
+    return `<button type="button" class="teacher-thumb${i === 0 ? ' active' : ''}" data-index="${i}" aria-label="${escapeHtml(t.fullName)}" aria-current="${i === 0 ? 'true' : 'false'}">${inner}</button>`;
+  }).join('');
+
+  setTeacherSlide(0, 0, true);
+  bindTeacherCarousel(root);
+  observeReveal(root);
+}
+
+function getTeacherLayers() {
+  return {
+    photoA: document.getElementById('teacherPhotoA'),
+    photoB: document.getElementById('teacherPhotoB'),
+    infoA: document.getElementById('teacherInfoA'),
+    infoB: document.getElementById('teacherInfoB')
+  };
+}
+
+function setTeacherSlide(index, direction, instant) {
+  const t = teachersCache[index];
+  const { photoA, photoB, infoA, infoB } = getTeacherLayers();
+  if (!t || !photoA || !photoB || !infoA || !infoB) return;
+
+  const activePhoto = teacherPhotoActive === 'A' ? photoA : photoB;
+  const nextPhoto = teacherPhotoActive === 'A' ? photoB : photoA;
+  const activeInfo = teacherPhotoActive === 'A' ? infoA : infoB;
+  const nextInfo = teacherPhotoActive === 'A' ? infoB : infoA;
+
+  nextPhoto.innerHTML = teacherPhotoHtml(t, index);
+  nextInfo.innerHTML = teacherInfoHtml(t);
+
+  const enterFrom = direction >= 0 ? 'from-right' : 'from-left';
+  const leaveTo = direction >= 0 ? 'to-left' : 'to-right';
+
+  if (instant || direction === 0) {
+    activePhoto.innerHTML = teacherPhotoHtml(t, index);
+    activeInfo.innerHTML = teacherInfoHtml(t);
+    [photoA, photoB, infoA, infoB].forEach(el => {
+      el.classList.remove('is-active', 'is-leaving', 'is-entering', 'from-right', 'from-left', 'to-left', 'to-right');
+    });
+    activePhoto.classList.add('is-active');
+    activeInfo.classList.add('is-active');
+  } else {
+    nextPhoto.classList.add('is-entering', enterFrom);
+    nextInfo.classList.add('is-entering', enterFrom);
+    activePhoto.classList.add('is-leaving', leaveTo);
+    activeInfo.classList.add('is-leaving', leaveTo);
+
+    requestAnimationFrame(() => {
+      nextPhoto.classList.add('is-active');
+      nextInfo.classList.add('is-active');
+    });
+
+    setTimeout(() => {
+      activePhoto.innerHTML = '';
+      activeInfo.innerHTML = '';
+      [photoA, photoB, infoA, infoB].forEach(el => {
+        el.classList.remove('is-leaving', 'is-entering', 'from-right', 'from-left', 'to-left', 'to-right');
+      });
+      activePhoto.classList.remove('is-active');
+      activeInfo.classList.remove('is-active');
+      nextPhoto.classList.add('is-active');
+      nextInfo.classList.add('is-active');
+      teacherPhotoActive = teacherPhotoActive === 'A' ? 'B' : 'A';
+    }, 480);
+  }
+
+  teacherIndex = index;
+  updateTeacherUI(index);
+  preloadTeacherPhotos(index);
+}
+
+function preloadTeacherPhotos(index) {
+  const len = teachersCache.length;
+  if (len <= 1) return;
+  [index + 1, index - 1].forEach(offset => {
+    const t = teachersCache[(index + offset + len) % len];
+    if (t?.photoUrl) {
+      const img = new Image();
+      img.src = photoUrl(t.photoUrl);
+    }
+  });
+}
+
+function goTeacher(delta) {
+  if (teacherTransitioning || teachersCache.length <= 1) return;
+  teacherTransitioning = true;
+  const next = (teacherIndex + delta + teachersCache.length) % teachersCache.length;
+  setTeacherSlide(next, delta);
+  resetTeacherAutoplay();
+  setTimeout(() => { teacherTransitioning = false; }, 500);
+}
+
+function jumpTeacher(index) {
+  if (teacherTransitioning || index === teacherIndex || !teachersCache.length) return;
+  teacherTransitioning = true;
+  setTeacherSlide(index, index > teacherIndex ? 1 : -1);
+  resetTeacherAutoplay();
+  setTimeout(() => { teacherTransitioning = false; }, 500);
+}
+
+function updateTeacherUI(index) {
+  document.querySelectorAll('.teacher-thumb').forEach((btn, i) => {
+    btn.classList.toggle('active', i === index);
+    btn.setAttribute('aria-current', i === index ? 'true' : 'false');
+  });
+  const total = teachersCache.length;
+  const counter = document.getElementById('teacherCounter');
+  if (counter) counter.textContent = `${index + 1} / ${total}`;
+  const progress = document.getElementById('teacherProgress');
+  if (progress && total > 0) {
+    progress.style.width = `${((index + 1) / total) * 100}%`;
+  }
+  scrollTeacherThumbIntoView(index);
+
+  const prev = document.getElementById('teacherPrev');
+  const next = document.getElementById('teacherNext');
+  const hideNav = total <= 1;
+  prev?.toggleAttribute('hidden', hideNav);
+  next?.toggleAttribute('hidden', hideNav);
+}
+
+function scrollTeacherThumbIntoView(index) {
+  const track = document.getElementById('teacherThumbs');
+  const btn = track?.querySelector(`.teacher-thumb[data-index="${index}"]`);
+  if (!btn || !track) return;
+  const trackRect = track.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  const offset = btnRect.left - trackRect.left - (trackRect.width / 2) + (btnRect.width / 2);
+  track.scrollBy({ left: offset, behavior: 'smooth' });
+}
+
+function startTeacherAutoplay() {
+  stopTeacherAutoplay();
+  if (teachersCache.length <= 1) return;
+  teacherCarouselTimer = setInterval(() => goTeacher(1), 6000);
+}
+
+function stopTeacherAutoplay() {
+  if (teacherCarouselTimer) clearInterval(teacherCarouselTimer);
+  teacherCarouselTimer = null;
+}
+
+function resetTeacherAutoplay() {
+  stopTeacherAutoplay();
+  startTeacherAutoplay();
+}
+
+function bindTeacherCarousel(root) {
+  document.getElementById('teacherPrev')?.addEventListener('click', () => goTeacher(-1));
+  document.getElementById('teacherNext')?.addEventListener('click', () => goTeacher(1));
+
+  document.getElementById('teacherThumbs')?.addEventListener('click', e => {
+    const btn = e.target.closest('.teacher-thumb');
+    if (!btn) return;
+    const idx = Number(btn.dataset.index);
+    if (Number.isNaN(idx)) return;
+    jumpTeacher(idx);
+  });
+
+  const viewport = document.getElementById('teacherViewport');
+  let touchStartX = 0;
+  viewport?.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].clientX;
+    stopTeacherAutoplay();
+  }, { passive: true });
+  viewport?.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 48) goTeacher(dx < 0 ? 1 : -1);
+    startTeacherAutoplay();
+  }, { passive: true });
+
+  root.addEventListener('mouseenter', stopTeacherAutoplay);
+  root.addEventListener('mouseleave', startTeacherAutoplay);
+  root.addEventListener('focusin', stopTeacherAutoplay);
+  root.addEventListener('focusout', e => {
+    if (!root.contains(e.relatedTarget)) startTeacherAutoplay();
+  });
+
+  startTeacherAutoplay();
+}
+
+function courseMeta(name, i) {
+  const n = (name || '').toLowerCase();
+  if (n.includes('ielts')) return { icon: '🎯', tag: 'IELTS' };
+  if (n.includes('upper')) return { icon: '🏆', tag: 'C1' };
+  if (n.includes('pre-intermediate') || n.includes('pre intermediate')) return { icon: '📙', tag: 'A2+' };
+  if (n.includes('intermediate')) return { icon: '📗', tag: 'B1' };
+  if (n.includes('elementary')) return { icon: '📘', tag: 'A1' };
+  if (n.includes('speaking')) return { icon: '🗣️', tag: 'Club' };
+  return { icon: '📚', tag: String(i + 1).padStart(2, '0') };
+}
+
+function pickFeaturedCourseIndex(courses) {
+  const idx = courses.findIndex(c => /intermediate/i.test(c.name || '') && !/pre/i.test(c.name || ''));
+  if (idx >= 0) return idx;
+  return Math.min(1, courses.length - 1);
 }
 
 function renderCourses(courses) {
   const grid = document.getElementById('courseGrid');
   if (!grid || !courses.length) return;
-  grid.innerHTML = courses.map((c, i) => `
-    <article class="course-card visible${i === 1 ? ' featured' : ''}">
-      <span class="course-num">${String(i + 1).padStart(2, '0')}</span>
-      <h3>${escapeHtml(c.name)}</h3>
-      <p>${escapeHtml(c.description || '')}</p>
-      <ul>
-        ${c.duration ? `<li>${escapeHtml(c.duration)}</li>` : ''}
-        ${c.schedule ? `<li>${escapeHtml(c.schedule)}</li>` : ''}
-      </ul>
-      <div class="course-foot">
-        <a href="#contact" class="link-arrow" data-i18n="courses.more">Сабти ном →</a>
-      </div>
-    </article>
-  `).join('');
-  if (window.applyI18n) window.applyI18n();
-}
+  const featuredIdx = pickFeaturedCourseIndex(courses);
 
-function renderTeachers(teachers) {
-  const grid = document.getElementById('teacherGrid');
-  if (!grid || !teachers.length) return;
-  const hues = [42, 38, 45, 40, 35, 48];
-  grid.innerHTML = teachers.map((t, i) => {
-    const initial = (t.fullName || '?').trim()[0] || '?';
-    const img = t.photoUrl
-      ? `<img src="${photoUrl(t.photoUrl)}" alt="${escapeHtml(t.fullName)}" class="teacher-photo" loading="lazy" />`
-      : `<div class="teacher-avatar" style="--hue: ${hues[i % hues.length]}">${initial}</div>`;
+  grid.innerHTML = courses.map((c, i) => {
+    const meta = courseMeta(c.name, i);
+    const isFeatured = i === featuredIdx;
     return `
-    <article class="teacher-card reveal-up" style="--i: ${i}">
-      <div class="teacher-card-shine" aria-hidden="true"></div>
-      <div class="teacher-card-inner">
-        <div class="teacher-photo-wrap">
-          <span class="teacher-photo-ring" aria-hidden="true"></span>
-          ${img}
-        </div>
-        <div class="teacher-info">
-          <h3>${escapeHtml(t.fullName)}</h3>
-          ${t.centerName ? `<span class="teacher-center-pill">${escapeHtml(t.centerName)}</span>` : ''}
-          ${t.role ? `<p class="teacher-role">${escapeHtml(t.role)}</p>` : ''}
-          ${t.experience ? `<p class="teacher-exp"><span class="teacher-exp-icon">✦</span>${escapeHtml(t.experience)}</p>` : ''}
-          ${t.bio ? `<p class="teacher-bio">${escapeHtml(t.bio)}</p>` : ''}
-        </div>
+    <article class="course-card reveal-up${isFeatured ? ' course-card--featured' : ''}" style="--i: ${i}">
+      <div class="course-card-glow" aria-hidden="true"></div>
+      <div class="course-card-shine" aria-hidden="true"></div>
+      <div class="course-card-top">
+        <span class="course-icon">${meta.icon}</span>
+        <span class="course-tag">${escapeHtml(meta.tag)}</span>
+        <span class="course-num">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+      <div class="course-card-body">
+        <h3>${escapeHtml(c.name)}</h3>
+        <p>${escapeHtml(c.description || '')}</p>
+        ${(c.duration || c.schedule) ? `<ul>
+          ${c.duration ? `<li><span class="course-pill-icon">⏱</span>${escapeHtml(c.duration)}</li>` : ''}
+          ${c.schedule ? `<li><span class="course-pill-icon">📅</span>${escapeHtml(c.schedule)}</li>` : ''}
+        </ul>` : ''}
+      </div>
+      <div class="course-foot">
+        <a href="#contact" class="course-cta" data-i18n="courses.more">Сабти ном <span aria-hidden="true">→</span></a>
       </div>
     </article>`;
   }).join('');
+  if (window.applyI18n) window.applyI18n();
   observeReveal(grid);
 }
 
@@ -224,8 +497,8 @@ function renderCenters(centers) {
   const list = document.getElementById('centersList');
   if (!list || !centers.length) return;
   const labels = getCenterStatLabels();
-  list.innerHTML = centers.map(c => `
-    <li class="visible center-card">
+  list.innerHTML = centers.map((c, i) => `
+    <li class="center-card reveal-left" style="--i: ${i}">
       <span>📍</span>
       <div>
         <strong>${escapeHtml(c.name)}</strong><br/>
@@ -240,6 +513,7 @@ function renderCenters(centers) {
       </div>
     </li>
   `).join('');
+  observeReveal(list);
   const main = centers[0];
   if (main) {
     const phone = document.getElementById('mainPhone');
@@ -320,8 +594,12 @@ form?.addEventListener('submit', async e => {
     });
     if (!res.ok) throw new Error('failed');
     formNote.hidden = false;
+    formNote.classList.add('pop-in');
     form.reset();
-    setTimeout(() => { formNote.hidden = true; }, 6000);
+    setTimeout(() => {
+      formNote.hidden = true;
+      formNote.classList.remove('pop-in');
+    }, 6000);
   } catch {
     formError.hidden = false;
   } finally {
@@ -363,8 +641,12 @@ const statObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.5 });
 document.querySelectorAll('.stat').forEach(s => statObserver.observe(s));
 
-// Hero text entrance on load
-window.addEventListener('load', () => {
-  document.querySelector('.hero-copy')?.classList.add('visible');
-  document.querySelector('.hero-visual')?.classList.add('visible');
-});
+// Hero + header entrance — run early so content is never stuck hidden
+function initPageAnimations() {
+  if (document.body.classList.contains('page-loaded')) return;
+  document.body.classList.add('page-loaded');
+}
+
+initPageAnimations();
+document.addEventListener('DOMContentLoaded', initPageAnimations);
+window.addEventListener('load', initPageAnimations, { once: true });

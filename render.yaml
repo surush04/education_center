@@ -3,8 +3,8 @@ services:
     name: education-center
     runtime: docker
     plan: free
-    branch: main
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
@@ -12,8 +12,18 @@ services:
         value: Data Source=/data/educationcenter.db
       - key: WEBROOT_PATH
         value: /data/wwwroot
+      - key: WEBSITE_ROOT
+        value: /app/website
+      - key: ADMIN_ROOT
+        value: /app/admin
       - key: Jwt__Key
         sync: false
+      - key: Jwt__Issuer
+        value: EducationCenter
+      - key: Jwt__Audience
+        value: EducationCenter
+      - key: Seed__ResetDatabase
+        value: "false"
     disk:
       name: education-center-data
       mountPath: /data

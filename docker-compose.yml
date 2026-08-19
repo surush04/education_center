@@ -1,0 +1,43 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: "8080"
+      ConnectionStrings__DefaultConnection: "Data Source=/data/educationcenter.db"
+      Jwt__Key: "${JWT_KEY:?Set JWT_KEY in .env file}"
+      Jwt__Issuer: EducationCenter
+      Jwt__Audience: EducationCenter
+      WEBROOT_PATH: /data/wwwroot
+      WEBSITE_ROOT: /app/website
+      ADMIN_ROOT: /app/admin
+      Seed__ResetDatabase: "false"
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  # Optional: SQL Server for production-like testing
+  # Uncomment and set ConnectionStrings__DefaultConnection in api service above.
+  # sqlserver:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+  #   environment:
+  #     ACCEPT_EULA: "Y"
+  #     MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD:?Set SQL_SA_PASSWORD in .env}"
+  #   ports:
+  #     - "1433:1433"
+  #   volumes:
+  #     - sql-data:/var/opt/mssql
+
+volumes:
+  app-data:
+  # sql-data:

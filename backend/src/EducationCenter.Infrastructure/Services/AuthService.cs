@@ -121,8 +121,13 @@ public class AuthService : IAuthService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private string GetJwtKey() =>
-        _configuration["Jwt:Key"] ?? "EducationCenterDevSecretKey2026MustBeLongEnough!";
+    private string GetJwtKey()
+    {
+        var key = _configuration["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(key))
+            throw new InvalidOperationException("Jwt:Key is not configured.");
+        return key;
+    }
 }
 
 public static class PasswordHasher
