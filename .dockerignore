@@ -5,6 +5,7 @@
 **/node_modules
 **/.env
 **/educationcenter.db
+!deploy/seed/educationcenter.db
 **/educationcenter.db-*
 frontend/education-center/dist
 *.md
