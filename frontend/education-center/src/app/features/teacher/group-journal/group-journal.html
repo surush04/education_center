@@ -27,9 +27,15 @@
     <button type="button" class="ec-modal-close" (click)="cancelReason()">×</button>
   </div>
   <div class="ec-modal-body">
+    <p class="reason-student" *ngIf="reasonTarget.studentName">{{ reasonTarget.studentName }}</p>
+    <div class="reason-presets">
+      <button type="button" class="reason-chip" *ngFor="let preset of absentPresets"
+        [class.active]="reasonDraft === preset"
+        (click)="applyPresetReason(preset)">{{ preset }}</button>
+    </div>
     <label class="ec-field">
       <span>{{ 'journal.absentReason' | t }}</span>
-      <input [(ngModel)]="reasonDraft" />
+      <input [(ngModel)]="reasonDraft" placeholder="Саро нест..." />
     </label>
     <div class="ec-modal-actions">
       <button type="button" class="ec-btn danger" (click)="markAbsent()">{{ 'journal.markAbsent' | t }}</button>
@@ -38,6 +44,11 @@
   </div>
 </div>
 
+<p class="hint-bar" *ngIf="canEditAttendance">
+  <span class="legend legend--present">Ҳаст</span>
+  <span class="legend legend--absent">Нест</span>
+  — барои ғоибӣ сабаб навишта мешавад (масalan «Саро нест»)
+</p>
 <p class="hint-bar" *ngIf="canEditPayments">{{ 'journal.paymentHintEdit' | t }}</p>
 <p class="hint-bar" *ngIf="!canEditPayments && !journal?.isArchived">{{ 'journal.paymentHintView' | t }}</p>
 <p class="hint-bar" *ngIf="journal?.isArchived">{{ 'journal.archived' | t }}</p>
@@ -64,20 +75,26 @@
             (click)="openEdit(row)">{{ 'students.edit' | t }}</button>
         </td>
         <td class="sticky col-phone">{{ row.phone || '—' }}</td>
-        <td *ngFor="let cell of row.attendanceCells" class="att-cell">
-          <select
-            class="att-select"
-            [class.present]="cell.status === AttendanceStatus.Present"
-            [class.absent]="cell.status === AttendanceStatus.Absent"
-            [class.empty]="cell.status === undefined || cell.status === null"
-            [disabled]="!canEditAttendance"
-            [value]="cellValue(cell)"
-            (change)="onCellSelect(row, cell, $any($event.target).value)">
-            <option value="">—</option>
-            <option value="present">✓</option>
-            <option value="absent">✗</option>
-          </select>
-          <span class="hint" *ngIf="cell.status === AttendanceStatus.Absent && cell.note">{{ cell.note }}</span>
+        <td *ngFor="let cell of row.attendanceCells"
+          class="att-cell"
+          [class.att-cell--present]="isPresent(cell)"
+          [class.att-cell--absent]="isAbsent(cell)"
+          [class.att-cell--empty]="isEmpty(cell)">
+          <div class="att-toggle" *ngIf="canEditAttendance; else attReadonly">
+            <button type="button" class="att-btn att-btn--present"
+              [class.active]="isPresent(cell)"
+              (click)="setPresent(row, cell)">Ҳаст</button>
+            <button type="button" class="att-btn att-btn--absent"
+              [class.active]="isAbsent(cell)"
+              (click)="setAbsent(row, cell)">Нест</button>
+          </div>
+          <ng-template #attReadonly>
+            <span class="att-badge" [class.present]="isPresent(cell)" [class.absent]="isAbsent(cell)" [class.empty]="isEmpty(cell)">
+              {{ isPresent(cell) ? 'Ҳаст' : isAbsent(cell) ? 'Нест' : '—' }}
+            </span>
+          </ng-template>
+          <button type="button" class="att-note" *ngIf="isAbsent(cell) && cell.note"
+            (click)="canEditAttendance && setAbsent(row, cell)">{{ cell.note }}</button>
         </td>
         <td class="pay-cell"
           [class]="paymentClass(row.payment.status)"

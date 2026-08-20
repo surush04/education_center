@@ -1648,7 +1648,102 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     --radius-sm: 9px;
   }
 
-  body { font-size: 15px; }
+  body { font-size: 15px; -webkit-tap-highlight-color: transparent; }
+
+  .section { padding: 2.35rem 0; }
+  .section-head {
+    margin-bottom: 1.35rem;
+    text-align: center;
+  }
+  .section-head h2 {
+    font-size: 1.42rem;
+    letter-spacing: -0.02em;
+  }
+  .section-head h2::after {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin: 0.45rem auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent-2));
+  }
+  .section-desc {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
+  .hero {
+    background: linear-gradient(165deg, #0a0a0a 0%, #15120c 45%, #1a1608 100%);
+    color: #fff;
+  }
+  .hero-lead { color: rgba(255,255,255,0.82); }
+  .hero-stats .stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+  }
+  .hero-stats .stat strong { color: var(--accent-2); }
+
+  .course-card {
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(10,10,10,0.06);
+    border: 1px solid rgba(201,162,39,0.12);
+  }
+  .course-card-top {
+    background: linear-gradient(135deg, rgba(201,162,39,0.08), transparent);
+  }
+
+  .teacher-carousel-viewport {
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fff 0%, #faf8f4 100%);
+    box-shadow: 0 12px 40px rgba(10,10,10,0.08);
+    border: 1px solid rgba(201,162,39,0.15);
+  }
+  .teacher-carousel-visual {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(10,10,10,0.12);
+  }
+  .teacher-carousel-name {
+    background: linear-gradient(135deg, var(--text), var(--accent-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .review-card {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 20px rgba(10,10,10,0.04);
+  }
+
+  .contact-form {
+    border-radius: 16px;
+    box-shadow: 0 10px 36px rgba(10,10,10,0.07);
+    border: 1px solid rgba(201,162,39,0.12);
+    background: linear-gradient(180deg, #fff, #faf8f4);
+  }
+  .contact-list li {
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 4px 14px rgba(10,10,10,0.04);
+  }
+
+  .cta-band {
+    background: linear-gradient(135deg, #0a0a0a, #1a1508);
+    color: #fff;
+  }
+  .cta-inner p { color: rgba(255,255,255,0.78); }
+
+  .mobile-menu {
+    border-top-left-radius: 18px;
+    box-shadow: -12px 0 40px rgba(0,0,0,0.15);
+  }
+  .mobile-nav a:active { background: rgba(201,162,39,0.08); }
 
   .logo-img { height: 26px; }
   .menu-btn { width: 40px; height: 40px; display: flex; }

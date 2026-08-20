@@ -31,7 +31,8 @@ export class GroupJournalComponent implements OnInit {
   showEnrollModal = false;
   editTarget: GroupJournalRow | null = null;
   reasonDraft = '';
-  reasonTarget: { enrollmentId: string; date: string } | null = null;
+  reasonTarget: { enrollmentId: string; date: string; studentName?: string } | null = null;
+  readonly absentPresets = ['Саро нест', 'Бемор', 'Дар кор', 'Сафар'];
   paymentDialogVisible = false;
   selectedPeriodId: string | null = null;
   PaymentStatus = PaymentStatus;
@@ -95,39 +96,70 @@ export class GroupJournalComponent implements OnInit {
     });
   }
 
-  cellValue(cell: GroupJournalAttendanceCell): string {
-    if (cell.status === AttendanceStatus.Present) return 'present';
-    if (cell.status === AttendanceStatus.Absent) return 'absent';
-    return '';
+  normalizeStatus(status?: AttendanceStatus | string | null): AttendanceStatus | undefined {
+    if (status === null || status === undefined) return undefined;
+    if (typeof status === 'number') return status;
+    if (status === 'Present' || status === '1') return AttendanceStatus.Present;
+    if (status === 'Absent' || status === '0') return AttendanceStatus.Absent;
+    return undefined;
   }
 
-  onCellSelect(row: GroupJournalRow, cell: GroupJournalAttendanceCell, value: string): void {
-    if (!this.canEditAttendance) return;
+  isPresent(cell: GroupJournalAttendanceCell): boolean {
+    return this.normalizeStatus(cell.status) === AttendanceStatus.Present;
+  }
+
+  isAbsent(cell: GroupJournalAttendanceCell): boolean {
+    return this.normalizeStatus(cell.status) === AttendanceStatus.Absent;
+  }
+
+  isEmpty(cell: GroupJournalAttendanceCell): boolean {
+    return this.normalizeStatus(cell.status) === undefined;
+  }
+
+  setPresent(row: GroupJournalRow, cell: GroupJournalAttendanceCell): void {
+    if (!this.canEditAttendance || this.isPresent(cell)) return;
     const date = cell.date.slice(0, 10);
+    const prevStatus = cell.status;
+    const prevNote = cell.note;
+    cell.status = AttendanceStatus.Present;
+    cell.note = undefined;
+    this.saveCell(row.enrollmentId, date, AttendanceStatus.Present, undefined, () => {
+      cell.status = prevStatus;
+      cell.note = prevNote;
+    });
+  }
 
-    if (value === '') {
-      this.clearCell(row.enrollmentId, date);
-      return;
-    }
+  setAbsent(row: GroupJournalRow, cell: GroupJournalAttendanceCell): void {
+    if (!this.canEditAttendance) return;
+    this.reasonTarget = { enrollmentId: row.enrollmentId, date: cell.date.slice(0, 10), studentName: row.studentName };
+    this.reasonDraft = cell.note || '';
+  }
 
-    if (value === 'present') {
-      this.saveCell(row.enrollmentId, date, AttendanceStatus.Present);
-      return;
-    }
-
-    if (value === 'absent') {
-      this.reasonTarget = { enrollmentId: row.enrollmentId, date };
-      this.reasonDraft = cell.note || '';
-    }
+  applyPresetReason(reason: string): void {
+    this.reasonDraft = reason;
   }
 
   markAbsent(): void {
-    if (!this.reasonTarget) return;
+    if (!this.reasonTarget || !this.journal) return;
+    const row = this.journal.rows.find(r => r.enrollmentId === this.reasonTarget!.enrollmentId);
+    const cell = row?.attendanceCells.find(c => c.date.slice(0, 10) === this.reasonTarget!.date);
+    const prevStatus = cell?.status;
+    const prevNote = cell?.note;
+    if (cell) {
+      cell.status = AttendanceStatus.Absent;
+      cell.note = this.reasonDraft.trim() || undefined;
+    }
     this.saveCell(
       this.reasonTarget.enrollmentId,
       this.reasonTarget.date,
       AttendanceStatus.Absent,
-      this.reasonDraft.trim() || undefined
+      this.reasonDraft.trim() || undefined,
+      () => {
+        if (cell) {
+          cell.status = prevStatus;
+          cell.note = prevNote;
+        }
+      }
     );
     this.reasonTarget = null;
     this.reasonDraft = '';
@@ -136,13 +168,24 @@ export class GroupJournalComponent implements OnInit {
   cancelReason(): void {
     this.reasonTarget = null;
     this.reasonDraft = '';
-    this.load();
   }
 
-  saveCell(enrollmentId: string, date: string, status: AttendanceStatus, note?: string): void {
+  saveCell(
+    enrollmentId: string,
+    date: string,
+    status: AttendanceStatus,
+    note?: string,
+    onError?: () => void
+  ): void {
     this.cabinetService.saveJournalAttendanceCell(this.groupId, { enrollmentId, date, status, note }).subscribe({
-      next: () => this.load(),
-      error: () => this.error = 'Сабт нашуд.'
+      next: () => {
+        this.message = '';
+        this.load();
+      },
+      error: () => {
+        this.error = 'Сабт нашуд.';
+        onError?.();
+      }
     });
   }
 
