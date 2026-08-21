@@ -158,7 +158,7 @@ public class WebsiteService(
 
         if (dto.Bio is not null) teacher.BioJson = ToJson(dto.Bio);
         if (dto.Experience is not null) teacher.ExperienceJson = ToJson(dto.Experience);
-        if (dto.PhotoUrl is not null) teacher.PhotoUrl = dto.PhotoUrl;
+        if (dto.PhotoUrl is not null) teacher.PhotoUrl = UploadPaths.NormalizePhotoUrl(dto.PhotoUrl);
         if (dto.Subject is not null) teacher.Subject = dto.Subject;
         teacher.ShowOnWebsite = dto.ShowOnWebsite;
         teacher.WebsiteDisplayOrder = dto.WebsiteDisplayOrder;
@@ -200,18 +200,24 @@ public class WebsiteService(
         return MapCenterAdmin(center);
     }
 
-    public async Task<string> SavePhotoAsync(Stream stream, string fileName, CancellationToken cancellationToken = default)
+    public async Task<string> SavePhotoAsync(Stream stream, string fileName, string? contentType = null, CancellationToken cancellationToken = default)
     {
-        var ext = Path.GetExtension(fileName).ToLowerInvariant();
-        if (ext is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+        var ext = UploadPaths.ResolvePhotoExtension(fileName, contentType);
+        if (ext is not (".jpg" or ".png" or ".webp"))
             throw new InvalidOperationException("Only JPG, PNG, WEBP images are allowed.");
 
-        var uploadsDir = Path.Combine(env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot"), "uploads", "teachers");
-        Directory.CreateDirectory(uploadsDir);
+        var uploadsDir = UploadPaths.GetTeachersUploadDirectory(env);
         var safeName = $"{Guid.NewGuid():N}{ext}";
         var path = Path.Combine(uploadsDir, safeName);
-        await using var file = File.Create(path);
-        await stream.CopyToAsync(file, cancellationToken);
+
+        await using (var file = File.Create(path))
+        {
+            await stream.CopyToAsync(file, cancellationToken);
+        }
+
+        if (!File.Exists(path) || new FileInfo(path).Length == 0)
+            throw new InvalidOperationException("Upload failed: file was not saved.");
+
         return $"/uploads/teachers/{safeName}";
     }
 

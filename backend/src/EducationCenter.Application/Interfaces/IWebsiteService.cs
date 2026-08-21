@@ -11,7 +11,7 @@ public interface IWebsiteService
     Task<WebsiteTeacherAdminDto> UpdateTeacherAsync(Guid id, UpdateWebsiteTeacherDto dto, CancellationToken cancellationToken = default);
     Task<WebsiteCourseAdminDto> UpdateCourseAsync(Guid id, UpdateWebsiteCourseDto dto, CancellationToken cancellationToken = default);
     Task<WebsiteCenterAdminDto> UpdateCenterAsync(Guid id, UpdateWebsiteCenterDto dto, CancellationToken cancellationToken = default);
-    Task<string> SavePhotoAsync(Stream stream, string fileName, CancellationToken cancellationToken = default);
+    Task<string> SavePhotoAsync(Stream stream, string fileName, string? contentType = null, CancellationToken cancellationToken = default);
     Task<WebsiteSettingsDto> GetSettingsAsync(CancellationToken cancellationToken = default);
     Task<WebsiteSettingsDto> UpdateSettingsAsync(UpdateWebsiteSettingsDto dto, CancellationToken cancellationToken = default);
 }

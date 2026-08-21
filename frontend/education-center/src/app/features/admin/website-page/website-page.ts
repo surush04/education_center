@@ -35,6 +35,11 @@ export class WebsitePageComponent implements OnInit {
   message = '';
   error = '';
   saving = false;
+  uploadingPhoto = false;
+
+  photoSrc(url?: string | null): string {
+    return url ? assetUrl(url) : '';
+  }
 
   teacherForm = this.fb.group({
     subject: [''],
@@ -44,6 +49,10 @@ export class WebsitePageComponent implements OnInit {
     showOnWebsite: [true],
     order: [0]
   });
+
+  get isOwner(): boolean {
+    return this.auth.isOwner;
+  }
 
   courseForm = this.fb.group({
     descTg: [''], descRu: [''], descEn: [''],
@@ -64,10 +73,6 @@ export class WebsitePageComponent implements OnInit {
   settingsForm = this.fb.group({
     satisfactionPercent: [null as number | null]
   });
-
-  get isOwner(): boolean {
-    return this.auth.isOwner;
-  }
 
   ngOnInit(): void {
     this.loadAll();
@@ -136,11 +141,27 @@ export class WebsitePageComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file || !this.editingTeacher) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.error = this.i18n.t('website.uploadInvalid');
+      input.value = '';
+      return;
+    }
+
+    this.uploadingPhoto = true;
+    this.error = '';
     this.website.uploadPhoto(file).subscribe({
       next: res => {
-        this.teacherForm.patchValue({ photoUrl: assetUrl(res.url) });
+        this.teacherForm.patchValue({ photoUrl: res.url });
+        this.message = this.i18n.t('website.uploadOk');
+        this.uploadingPhoto = false;
+        input.value = '';
       },
-      error: () => this.error = this.i18n.t('common.error')
+      error: err => {
+        this.error = err.error?.message || this.i18n.t('common.error');
+        this.uploadingPhoto = false;
+        input.value = '';
+      }
     });
   }
 

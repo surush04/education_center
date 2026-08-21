@@ -49,3 +49,21 @@
 .file-field input[type="file"] {
   font-size: 0.85rem;
 }
+
+.photo-preview {
+  margin: 0.35rem 0 0.75rem;
+
+  img {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(212, 175, 55, 0.35);
+  }
+}
+
+.upload-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #666;
+}

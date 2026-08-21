@@ -27,7 +27,7 @@
     <tbody>
       <tr *ngFor="let t of teachers">
         <td class="name-cell">
-          <img *ngIf="t.photoUrl" [src]="t.photoUrl" alt="" class="thumb" />
+          <img *ngIf="t.photoUrl" [src]="photoSrc(t.photoUrl)" alt="" class="thumb" />
           {{ t.fullName }}
         </td>
         <td>{{ t.subject || '—' }}</td>
@@ -111,8 +111,15 @@
       <label class="ec-field"><span>RU</span><input formControlName="expRu" /></label>
       <label class="ec-field"><span>EN</span><input formControlName="expEn" /></label>
     </div>
-    <label class="ec-field"><span>{{ 'website.photo' | t }}</span><input formControlName="photoUrl" /></label>
-    <label class="ec-field file-field"><span>{{ 'website.uploadPhoto' | t }}</span><input type="file" accept="image/*" (change)="onPhotoSelected($event)" /></label>
+    <label class="ec-field"><span>{{ 'website.photo' | t }}</span><input formControlName="photoUrl" readonly /></label>
+    <div class="photo-preview" *ngIf="teacherForm.value.photoUrl as photo">
+      <img [src]="photoSrc(photo)" alt="" />
+    </div>
+    <label class="ec-field file-field">
+      <span>{{ 'website.uploadPhoto' | t }}</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/*" (change)="onPhotoSelected($event)" [disabled]="uploadingPhoto" />
+    </label>
+    <p class="upload-status" *ngIf="uploadingPhoto">{{ 'website.uploading' | t }}</p>
     <label class="ec-field inline"><input type="checkbox" formControlName="showOnWebsite" /> {{ 'website.showOnSite' | t }}</label>
     <label class="ec-field"><span>{{ 'website.order' | t }}</span><input type="number" formControlName="order" /></label>
     <p class="ec-error" *ngIf="error">{{ error }}</p>

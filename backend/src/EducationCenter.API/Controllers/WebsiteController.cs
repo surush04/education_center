@@ -53,20 +53,27 @@ public class WebsiteController(IWebsiteService websiteService) : ControllerBase
     }
 
     [HttpPost("upload-photo")]
-    [RequestSizeLimit(5_000_000)]
-    public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken cancellationToken)
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(10_000_000)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 10_000_000)]
+    public async Task<IActionResult> UploadPhoto([FromForm] IFormFile file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
             return BadRequest(new { message = "File is required." });
+
         try
         {
             await using var stream = file.OpenReadStream();
-            var url = await websiteService.SavePhotoAsync(stream, file.FileName, cancellationToken);
+            var url = await websiteService.SavePhotoAsync(stream, file.FileName, file.ContentType, cancellationToken);
             return Ok(new { url });
         }
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = "Upload failed.", detail = ex.Message });
         }
     }
 

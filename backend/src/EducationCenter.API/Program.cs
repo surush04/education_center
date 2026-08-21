@@ -2,6 +2,9 @@ using System.Text.Json.Serialization;
 using EducationCenter.Application.Interfaces;
 using EducationCenter.Infrastructure;
 using EducationCenter.Infrastructure.Persistence;
+using EducationCenter.Infrastructure.Services;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 
@@ -30,6 +33,16 @@ builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.Configure<FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 10 * 1024 * 1024;
+    options.ValueLengthLimit = int.MaxValue;
+    options.MultipartHeadersLengthLimit = int.MaxValue;
+});
+builder.Services.Configure<KestrelServerOptions>(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
@@ -52,6 +65,17 @@ builder.Services.AddCors(options =>
         else if (builder.Environment.IsDevelopment())
         {
             policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
+        }
+        else if (builder.Environment.IsProduction())
+        {
+            policy.SetIsOriginAllowed(origin =>
+                    !string.IsNullOrWhiteSpace(origin)
+                    && (origin.Contains("onrender.com", StringComparison.OrdinalIgnoreCase)
+                        || origin.Contains("localhost", StringComparison.OrdinalIgnoreCase)
+                        || origin.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
         }
         else
         {
@@ -79,6 +103,18 @@ Console.WriteLine($"[Startup] ContentRoot={app.Environment.ContentRootPath}");
 Console.WriteLine($"[Startup] AdminRoot={(adminRoot ?? "NOT FOUND")}");
 Console.WriteLine($"[Startup] WebsiteRoot={(websiteRoot ?? "NOT FOUND")}");
 
+Console.WriteLine($"[Startup] WebRoot={app.Environment.WebRootPath ?? "(default)"}");
+
+var uploadsTeachersDir = UploadPaths.GetTeachersUploadDirectory(app.Environment);
+Console.WriteLine($"[Startup] UploadsTeachersDir={uploadsTeachersDir}");
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsTeachersDir),
+    RequestPath = "/uploads/teachers",
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "public,max-age=604800"
+});
+
 if (adminRoot is not null)
 {
     var adminFiles = new PhysicalFileProvider(adminRoot);
@@ -98,7 +134,9 @@ if (adminRoot is not null)
 if (websiteRoot is not null)
 {
     var websiteFiles = new PhysicalFileProvider(websiteRoot);
-    app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/admin") && !ctx.Request.Path.StartsWithSegments("/api"), branch =>
+    app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/admin")
+        && !ctx.Request.Path.StartsWithSegments("/api")
+        && !ctx.Request.Path.StartsWithSegments("/uploads"), branch =>
     {
         branch.UseDefaultFiles(new DefaultFilesOptions { FileProvider = websiteFiles });
         branch.UseStaticFiles(new StaticFileOptions { FileProvider = websiteFiles });
@@ -121,6 +159,8 @@ app.MapGet("/health", async (ApplicationDbContext db) =>
         try { canConnect = await db.Database.CanConnectAsync(); } catch { /* ignore */ }
     }
 
+    var uploadsOk = UploadPaths.TryEnsureWritableDirectory(uploadsTeachersDir, out _);
+
     return Results.Ok(new
     {
         ok = dbReady && canConnect,
@@ -129,6 +169,8 @@ app.MapGet("/health", async (ApplicationDbContext db) =>
         database = dbProvider,
         databaseReady = dbReady && canConnect,
         databaseError = dbError,
+        uploadsReady = uploadsOk,
+        uploadsPath = uploadsTeachersDir,
         admin = adminRoot is not null,
         website = websiteRoot is not null,
         timestamp = DateTime.UtcNow
