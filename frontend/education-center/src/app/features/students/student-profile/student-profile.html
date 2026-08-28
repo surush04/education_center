@@ -27,7 +27,6 @@
 <div *ngIf="finance && activeTab === 'payments'">
   <div class="enrollment-block" *ngFor="let enrollment of finance.enrollments">
     <h3>{{ enrollment.courseName }}</h3>
-    <p>{{ 'finance.profile.monthlyFee' | t }}: {{ enrollment.monthlyFee | number:'1.0-0' }} TJS</p>
     <div class="ec-table-scroll">
     <table class="ec-table ec-table-compact">
       <thead>

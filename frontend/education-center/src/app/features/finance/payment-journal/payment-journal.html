@@ -1,66 +1,142 @@
 <div class="ec-toolbar" [formGroup]="filterForm">
+
   <label>{{ 'finance.filter.year' | t }} <input type="number" formControlName="year" /></label>
+
   <label>{{ 'finance.filter.month' | t }} <input type="number" min="1" max="12" formControlName="month" /></label>
+
   <label>
+
     {{ 'finance.filter.course' | t }}
+
     <select formControlName="courseId">
+
       <option value="">{{ 'finance.filter.all' | t }}</option>
+
       <option *ngFor="let course of courses" [value]="course.id">{{ course.name }}</option>
+
     </select>
+
   </label>
+
   <label>
+
     {{ 'finance.filter.group' | t }}
+
     <select formControlName="groupId">
+
       <option value="">{{ 'finance.filter.all' | t }}</option>
+
       <option *ngFor="let group of groups" [value]="group.id">{{ group.name }}</option>
+
     </select>
+
   </label>
+
   <button type="button" class="ec-btn primary" (click)="loadJournal()">{{ 'finance.filter.apply' | t }}</button>
+
 </div>
 
+
+
+<p class="journal-hint">{{ 'finance.journal.hint' | t }}</p>
+
+<p class="journal-hint view-only-hint" *ngIf="!canManagePayments">{{ 'journal.paymentHintView' | t }}</p>
+
+
+
 <div class="journal-legend" *ngIf="journal && !loading">
+
   <strong>{{ 'finance.journal.legend' | t }}:</strong>
+
   <span><i class="paid"></i> {{ 'finance.journal.legendPaid' | t }}</span>
+
   <span><i class="partial"></i> {{ 'finance.journal.legendPartial' | t }}</span>
+
   <span><i class="unpaid"></i> {{ 'finance.journal.legendUnpaid' | t }}</span>
+
 </div>
+
+
 
 <p class="ec-loading" *ngIf="loading">{{ 'finance.journal.loading' | t }}</p>
 
-<div class="ec-table-scroll" *ngIf="!loading && journal?.rows?.length">
+
+
+<div class="ec-table-wrap" *ngIf="!loading && journal?.rows?.length">
+  <p class="ec-scroll-hint">← барои дидани моҳҳои бештар, таблицаро кашед →</p>
+  <div class="ec-table-scroll">
   <table class="ec-table journal-table">
+
     <thead>
+
       <tr>
+
         <th class="sticky col-name">{{ 'finance.col.student' | t }}</th>
-        <th class="sticky col-course">{{ 'finance.col.course' | t }}</th>
+
+        <th class="sticky col-group">{{ 'finance.col.group' | t }}</th>
+
         <th *ngFor="let col of journal!.columns">{{ col.label }}</th>
+
       </tr>
+
     </thead>
+
     <tbody>
+
       <tr *ngFor="let row of journal!.rows">
+
         <td class="sticky col-name">{{ row.studentName }}</td>
-        <td class="sticky col-course">{{ row.courseName }}</td>
+
+        <td class="sticky col-group">{{ row.groupName }}</td>
+
         <td
+
           *ngFor="let cell of row.cells"
+
           class="journal-cell"
+
           [class.clickable]="cell.hasPeriod"
+
           [class.paid]="cell.status === 2"
+
           [class.partial]="cell.status === 1"
+
           [class.unpaid]="cell.status === 0 || cell.status === 3"
+
           (click)="openCell(cell)"
+
         >
+
           {{ cell.displayText }}
+
         </td>
+
       </tr>
+
     </tbody>
+
   </table>
+  </div>
 </div>
+
+
 
 <p class="ec-empty" *ngIf="!loading && journal && !journal.rows.length">{{ 'finance.journal.empty' | t }}</p>
 
+
+
 <app-payment-dialog
+
   [visible]="dialogVisible"
+
+  [readOnly]="dialogReadOnly"
+
   [paymentPeriodId]="selectedPeriodId"
+
   (closed)="dialogVisible = false"
+
   (saved)="onPaymentSaved()"
+
 ></app-payment-dialog>
+
+

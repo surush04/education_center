@@ -1,6 +1,6 @@
 <div class="page-header">
   <div>
-    <h2><app-icon name="courses" size="lg" /> {{ 'website.title' | t }}</h2>
+    <h2><app-icon name="courses" size="sm" /> {{ 'website.title' | t }}</h2>
     <p>{{ 'website.subtitle' | t }}</p>
   </div>
 </div>
@@ -14,10 +14,12 @@
   <button *ngIf="isOwner" [class.active]="tab === 'settings'" (click)="setTab('settings')">{{ 'website.tab.settings' | t }}</button>
 </div>
 
-<section class="ec-card" *ngIf="tab === 'teachers'">
-  <table class="ec-table">
+<section class="ec-card website-card" *ngIf="tab === 'teachers'">
+  <div class="website-table-scroll">
+  <table class="ec-table website-table">
     <thead>
       <tr>
+        <th *ngIf="isOwner">{{ 'owner.centers.name' | t }}</th>
         <th>{{ 'teachers.col.name' | t }}</th>
         <th>{{ 'teachers.col.subject' | t }}</th>
         <th>{{ 'website.col.visible' | t }}</th>
@@ -26,20 +28,28 @@
     </thead>
     <tbody>
       <tr *ngFor="let t of teachers">
+        <td *ngIf="isOwner">{{ t.centerName || '—' }}</td>
         <td class="name-cell">
           <img *ngIf="t.photoUrl" [src]="photoSrc(t.photoUrl)" alt="" class="thumb" />
           {{ t.fullName }}
         </td>
         <td>{{ t.subject || '—' }}</td>
-        <td>{{ t.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}</td>
+        <td>
+          <label class="toggle-cell" (click)="$event.stopPropagation()">
+            <input type="checkbox" [checked]="t.showOnWebsite" (change)="toggleTeacherVisibility(t, $event)" />
+            {{ t.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}
+          </label>
+        </td>
         <td><button type="button" class="ec-btn secondary compact" (click)="openTeacher(t)">{{ 'common.edit' | t }}</button></td>
       </tr>
     </tbody>
   </table>
+  </div>
 </section>
 
-<section class="ec-card" *ngIf="tab === 'courses'">
-  <table class="ec-table">
+<section class="ec-card website-card" *ngIf="tab === 'courses'">
+  <div class="website-table-scroll">
+  <table class="ec-table website-table">
     <thead>
       <tr>
         <th>{{ 'courses.col.name' | t }}</th>
@@ -50,15 +60,22 @@
     <tbody>
       <tr *ngFor="let c of courses">
         <td>{{ c.name }}</td>
-        <td>{{ c.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}</td>
+        <td>
+          <label class="toggle-cell" (click)="$event.stopPropagation()">
+            <input type="checkbox" [checked]="c.showOnWebsite" (change)="toggleCourseVisibility(c, $event)" />
+            {{ c.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}
+          </label>
+        </td>
         <td><button type="button" class="ec-btn secondary compact" (click)="openCourse(c)">{{ 'common.edit' | t }}</button></td>
       </tr>
     </tbody>
   </table>
+  </div>
 </section>
 
-<section class="ec-card" *ngIf="tab === 'centers'">
-  <table class="ec-table">
+<section class="ec-card website-card" *ngIf="tab === 'centers'">
+  <div class="website-table-scroll">
+  <table class="ec-table website-table">
     <thead>
       <tr>
         <th>{{ 'owner.centers.name' | t }}</th>
@@ -71,14 +88,20 @@
       <tr *ngFor="let c of centers">
         <td>{{ c.name }}</td>
         <td>{{ c.phone || '—' }}</td>
-        <td>{{ c.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}</td>
+        <td>
+          <label class="toggle-cell" (click)="$event.stopPropagation()">
+            <input type="checkbox" [checked]="c.showOnWebsite" (change)="toggleCenterVisibility(c, $event)" />
+            {{ c.showOnWebsite ? ('website.yes' | t) : ('website.no' | t) }}
+          </label>
+        </td>
         <td><button type="button" class="ec-btn secondary compact" (click)="openCenter(c)">{{ 'common.edit' | t }}</button></td>
       </tr>
     </tbody>
   </table>
+  </div>
 </section>
 
-<section class="ec-card" *ngIf="tab === 'settings' && isOwner">
+<section class="ec-card website-card website-settings" *ngIf="tab === 'settings' && isOwner">
   <h3>{{ 'website.settings.title' | t }}</h3>
   <p class="ec-muted">{{ 'website.settings.satisfactionHint' | t }}</p>
   <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" class="settings-form">

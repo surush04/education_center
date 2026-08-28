@@ -67,8 +67,8 @@ public static class CenterScope
         ICurrentUserService user,
         Func<IQueryable<T>, Guid, IQueryable<T>> filterByCenter)
     {
-        var centerId = RequireScopedCenterId(user);
-        return filterByCenter(query, centerId);
+        var centerId = user.Role == UserRole.Owner ? user.ActiveCenterId : GetFilterCenterId(user);
+        return centerId.HasValue ? filterByCenter(query, centerId.Value) : query;
     }
 
     public static async Task EnsureGroupAccessAsync(

@@ -29,14 +29,15 @@ export class FinancePageComponent {
   private readonly auth = inject(AuthService);
   private readonly centerContext = inject(CenterContextService);
   private readonly router = inject(Router);
-  activeTab: 'overview' | 'journal' | 'transactions' | 'debts' | 'reports' = 'overview';
+  activeTab: 'overview' | 'journal' | 'transactions' | 'debts' | 'reports' = 'journal';
 
   get isOwner(): boolean {
     return this.auth.isOwner;
   }
 
   get isConsolidatedView(): boolean {
-    return this.router.url.includes('/finance/all');
+    return this.router.url.includes('/finance/all')
+      || (this.isOwner && !this.centerContext.hasActiveCenter);
   }
 
   get centerName(): string | null {

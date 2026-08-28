@@ -10,7 +10,8 @@ using Microsoft.Extensions.FileProviders;
 
 EnsureDataDirectories();
 var databaseConnectionString = EnsureDatabaseConnectionString();
-RestoreSeedDatabaseIfNeeded(databaseConnectionString);
+if (databaseConnectionString is not null)
+    RestoreSeedDatabaseIfNeeded(databaseConnectionString);
 
 if (args.Contains("--bootstrap-database"))
 {
@@ -28,8 +29,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = string.IsNullOrWhiteSpace(webRootPath) ? null : webRootPath
 });
 
-var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -255,19 +257,23 @@ static string? ExtractSqlitePath(string connectionString)
     return null;
 }
 
-static string EnsureDatabaseConnectionString()
+static string? EnsureDatabaseConnectionString()
 {
     var existing = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
     if (!string.IsNullOrWhiteSpace(existing))
     {
-        var cleaned = existing.Split(';')[0].Trim();
-        if (cleaned.Contains('='))
-        {
-            Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", cleaned);
-            Console.WriteLine($"[Startup] Database connection: {cleaned}");
-            return cleaned;
-        }
+        var trimmed = existing.Trim();
+        Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", trimmed);
+        Console.WriteLine("[Startup] Database connection configured via environment.");
+        return trimmed;
     }
+
+    var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+    var isProduction = string.Equals(environment, "Production", StringComparison.OrdinalIgnoreCase);
+    var isContainer = File.Exists("/.dockerenv") || Directory.Exists("/app");
+
+    if (!isProduction && !isContainer)
+        return null;
 
     foreach (var dir in new[] { "/data", "/app" })
     {

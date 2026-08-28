@@ -73,7 +73,7 @@ export interface PaymentJournalRow {
   studentId: string;
   studentName: string;
   courseEnrollmentId: string;
-  courseName: string;
+  groupName: string;
   cells: PaymentJournalCell[];
 }
 

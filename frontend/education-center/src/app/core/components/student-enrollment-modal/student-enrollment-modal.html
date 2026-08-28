@@ -17,8 +17,8 @@
         <input type="date" formControlName="startDate" />
       </label>
       <label class="ec-field">
-        <span>{{ 'students.monthlyFee' | t }}</span>
-        <input type="number" formControlName="customMonthlyFee" [placeholder]="'enrollment.feeOptional' | t" />
+        <span>{{ 'students.monthlyFee' | t }} *</span>
+        <input type="number" formControlName="customMonthlyFee" min="1" [placeholder]="'enrollment.feeOptional' | t" />
       </label>
     </div>
 

@@ -119,8 +119,14 @@ const formError = document.getElementById('formError');
 function apiBase() {
   const configured = window.APP_CONFIG?.apiUrl?.trim();
   if (configured) return configured.replace(/\/$/, '');
-  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-    return window.location.origin;
+
+  const { hostname, port, origin, protocol } = window.location;
+  const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+  if (isLocal && port && port !== '5080') {
+    return 'http://localhost:5080';
+  }
+  if (protocol === 'http:' || protocol === 'https:') {
+    return origin;
   }
   return 'http://localhost:5080';
 }

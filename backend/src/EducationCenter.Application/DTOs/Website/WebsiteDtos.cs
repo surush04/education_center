@@ -50,12 +50,16 @@ public record UpdateWebsiteSettingsDto(int? SatisfactionPercent);
 public record WebsiteTeacherAdminDto(
     Guid Id,
     string FullName,
+    string? CenterName,
     string? Subject,
     LocalizedFieldDto? Bio,
     LocalizedFieldDto? Experience,
     string? PhotoUrl,
+    bool IsActive,
     bool ShowOnWebsite,
     int WebsiteDisplayOrder);
+
+public record SetWebsiteVisibilityDto(bool ShowOnWebsite);
 
 public record WebsiteCourseAdminDto(
     Guid Id,

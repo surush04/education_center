@@ -9,6 +9,7 @@ import { PermissionKeys } from '../../../core/models/permission.models';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { I18nService } from '../../../core/services/i18n.service';
 import { CenterAdmin, LearningCenter } from '../../../core/models/owner.models';
+import { AuthService } from '../../../core/services/auth.service';
 import { CenterContextService } from '../../../core/services/center-context.service';
 import { OwnerService } from '../../../core/services/owner.service';
 import { AppIconComponent } from '../../../core/components/app-icon/app-icon';
@@ -32,6 +33,7 @@ import { AppIconComponent } from '../../../core/components/app-icon/app-icon';
 export class CentersPageComponent implements OnInit {
 
   private readonly ownerService = inject(OwnerService);
+  private readonly auth = inject(AuthService);
   private readonly centerContext = inject(CenterContextService);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
@@ -103,27 +105,30 @@ export class CentersPageComponent implements OnInit {
 
 
   loadCenters(): void {
+    if (!this.auth.isOwner) {
+      this.error = this.i18n.t('owner.centers.ownerOnly');
+      return;
+    }
 
+    this.error = '';
     this.ownerService.getCenters().subscribe({
-
       next: data => {
-
         this.centers = data;
-
         if (this.selectedCenter) {
-
           this.selectedCenter = data.find(c => c.id === this.selectedCenter!.id) ?? null;
-
           if (this.selectedCenter) this.loadAdmins(this.selectedCenter.id);
-
         }
-
       },
-
-      error: () => this.error = this.i18n.t('owner.centers.loadError')
-
+      error: (err: { status?: number; error?: { message?: string } }) => {
+        if (err.status === 0) {
+          this.error = this.i18n.t('owner.centers.backendDown');
+        } else if (err.status === 403) {
+          this.error = this.i18n.t('owner.centers.ownerOnly');
+        } else {
+          this.error = err.error?.message || this.i18n.t('owner.centers.loadError');
+        }
+      }
     });
-
   }
 
 

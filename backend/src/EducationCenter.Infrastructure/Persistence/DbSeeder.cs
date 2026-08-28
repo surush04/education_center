@@ -9,103 +9,52 @@ namespace EducationCenter.Infrastructure.Persistence;
 
 public static class DbSeeder
 {
-    private record TeacherSeed(
-        string First, string Last, string Username, string Subject,
-        string BioTg, string BioRu, string BioEn,
-        string ExpTg, string ExpRu, string ExpEn,
-        int Order);
+    private const int CenterCount = 5;
+    private const int TeachersPerCenter = 4;
+    private const int CoursesPerTeacher = 3;
+    private const int StudentsPerCourse = 8;
 
-    private record CourseSeed(
-        string Name,
-        string DescTg, string DescRu, string DescEn,
-        string DurTg, string DurRu, string DurEn,
-        string SchTg, string SchRu, string SchEn,
-        int Order);
-
-    private record CenterSeed(
-        string Name, string Address, string Phone, string Email,
-        string DescTg, string DescRu, string DescEn,
-        string Hours, int Order);
-
-    private static readonly CenterSeed[] Centers =
+    private static readonly string[] CenterNames =
     [
-        new("British School Dushanbe", "ш. Душанбе, хиёбони Рудакӣ 95", "+992 90 123 45 67", "dushanbe@britishschool.tj",
-            "Маркази асосии British School дар пойтахт. Round-Up, IELTS ва General English.",
-            "Главный центр British School в столице. Round-Up, IELTS и General English.",
-            "Main British School center in the capital. Round-Up, IELTS and General English.",
-            "Пн–Ҷм: 08:00–20:00", 1),
-        new("British School Kulob", "ш. Кӯлоб, кӯчаи Ленин 12", "+992 90 234 56 78", "kulob@britishschool.tj",
-            "Филиали British School дар Кӯлоб — омӯзиши забони англисӣ барои ҳама синну сол.",
-            "Филиал British School в Кулябе — обучение английскому для всех возрастов.",
-            "British School branch in Kulob — English courses for all ages.",
-            "Пн–Ҷм: 09:00–18:00", 2),
-        new("British School Khujand", "ш. Хуҷанд, хиёбони И. Сомонӣ 45", "+992 90 345 67 89", "khujand@britishschool.tj",
-            "Маркази British School дар Хуҷанд — муаллимони сертификатдошта ва барномаи Round-Up.",
-            "Центр British School в Худжанде — сертифицированные преподаватели и программа Round-Up.",
-            "British School center in Khujand — certified teachers and Round-Up program.",
-            "Пн–Ҷм: 09:00–19:00", 3)
+        "British School Dushanbe",
+        "British School Kulob",
+        "British School Khujand",
+        "British School Bokhtar",
+        "British School Istaravshan"
     ];
 
-    private static readonly TeacherSeed[] Teachers =
+    private static readonly string[] CenterAddresses =
     [
-        new("Ikrom", "Umarzoda", "ikrom", "General English",
-            "Муаллими забони англисӣ бо таҷрибаи бисёр. Ба донишҷӯён сабр ва дӯстона омӯзиш медиҳад.",
-            "Опытный преподаватель английского. Терпеливо и дружелюбно обучает студентов.",
-            "Experienced English teacher. Patient and friendly approach to every student.",
-            "6+ сол таҷриба", "6+ лет опыта", "6+ years experience", 1),
-        new("Akbar", "Rahimov", "akbar", "Round-Up / Elementary",
-            "Мутахассиси Round-Up Elementary. Фокус бар грамматика ва луғати амалӣ.",
-            "Специалист Round-Up Elementary. Фокус на грамматике и практической лексике.",
-            "Round-Up Elementary specialist. Focus on grammar and practical vocabulary.",
-            "5 сол дар British School", "5 лет в British School", "5 years at British School", 2),
-        new("Husayn", "Karimov", "husayn", "Pre-Intermediate / Intermediate",
-            "Муаллими сатҳҳои миёна. Speaking, listening ва навиштанро пеш мебарад.",
-            "Преподаватель средних уровней. Акцент на speaking, listening и writing.",
-            "Mid-level instructor. Emphasis on speaking, listening and writing skills.",
-            "7 сол таҷриба, TESOL", "7 лет опыта, TESOL", "7 years experience, TESOL", 3),
-        new("Zuhro", "Nazarova", "zuhro", "Upper-Intermediate",
-            "Муаллими сатҳи баланд. Барои IELTS ва Academic English омода мекунад.",
-            "Преподаватель продвинутого уровня. Готовит к IELTS и Academic English.",
-            "Advanced level teacher. Prepares students for IELTS and Academic English.",
-            "8 сол таҷриба", "8 лет опыта", "8 years experience", 4),
-        new("Tahmina", "Saidova", "tahmina", "Round-Up / Kids",
-            "Бо кӯдакон ва наврасон кор мекунад. Дарси ҷолиб ва фаъол.",
-            "Работает с детьми и подростками. Интересные и активные уроки.",
-            "Works with children and teens. Engaging and active lessons.",
-            "4 сол таҷриба", "4 года опыта", "4 years experience", 5),
-        new("Farhod", "Umarzoda", "umarzoda", "Speaking Club",
-            "Масъули Speaking Club. Суханронии озод ва confidence-building.",
-            "Руководитель Speaking Club. Свободное общение и уверенность.",
-            "Speaking Club lead. Free conversation and confidence building.",
-            "5+ сол таҷриба", "5+ лет опыта", "5+ years experience", 6)
+        "ш. Душанбе, хиёбони Рудакӣ 95",
+        "ш. Кӯлоб, кӯчаи Ленин 12",
+        "ш. Хуҷанд, хиёбони И. Сомонӣ 45",
+        "ш. Бохтар, хиёбони А. Ҷомӣ 28",
+        "ш. Истаравшан, хиёбони Бобоҷон Ғафуров 7"
     ];
 
-    private static readonly CourseSeed[] Courses =
+    private static readonly string[] Subjects =
     [
-        new("Round-Up Elementary",
-            "Сатҳи Elementary — грамматика, луғат ва суханронии рӯзмарра бо Round-Up.",
-            "Уровень Elementary — грамматика, лексика и разговорная речь с Round-Up.",
-            "Elementary level — grammar, vocabulary and daily conversation with Round-Up.",
-            "4 моҳ", "4 месяца", "4 months",
-            "2 маротиба дар ҳафта", "2 раза в неделю", "2 times per week", 1),
-        new("Round-Up Pre-Intermediate",
-            "Pre-Intermediate — гузариш аз Elementary ба сатҳи миёна.",
-            "Pre-Intermediate — переход от Elementary к среднему уровню.",
-            "Pre-Intermediate — bridge from Elementary to intermediate level.",
-            "5 моҳ", "5 месяцев", "5 months",
-            "3 маротиба дар ҳафта", "3 раза в неделю", "3 times per week", 2),
-        new("Round-Up Intermediate",
-            "Intermediate — суханронии озод, reading ва writing.",
-            "Intermediate — свободное общение, reading и writing.",
-            "Intermediate — fluent speaking, reading and writing skills.",
-            "6 моҳ", "6 месяцев", "6 months",
-            "3 маротиба дар ҳафта", "3 раза в неделю", "3 times per week", 3),
-        new("Round-Up Upper-Intermediate",
-            "Upper-Intermediate — омода шудан барои IELTS ва кори байналмилалӣ.",
-            "Upper-Intermediate — подготовка к IELTS и международной работе.",
-            "Upper-Intermediate — preparation for IELTS and international careers.",
-            "6 моҳ", "6 месяцев", "6 months",
-            "3 маротиба дар ҳафта", "3 раза в неделю", "3 times per week", 4)
+        "General English", "Round-Up Elementary", "Round-Up Intermediate",
+        "IELTS Preparation", "Speaking Club", "Kids English"
+    ];
+
+    private static readonly string[] CourseTemplates =
+    [
+        "Round-Up Elementary", "Round-Up Pre-Intermediate", "Round-Up Intermediate",
+        "Round-Up Upper-Intermediate", "General English A1", "General English A2",
+        "IELTS Foundation", "Speaking Intensive", "Kids English Starter"
+    ];
+
+    private static readonly string[] FirstNames =
+    [
+        "Ali", "Sara", "Dilshod", "Madina", "Rustam", "Nigora", "Farhod", "Zarina",
+        "Jamshed", "Parvina", "Bekzod", "Gulru", "Shahlo", "Aziz", "Mavjuda", "Kamol"
+    ];
+
+    private static readonly string[] LastNames =
+    [
+        "Rahimov", "Karimova", "Saidov", "Nazarova", "Umarov", "Hakimova",
+        "Juraev", "Mirzoeva", "Boboev", "Sharipova", "Yusufi", "Ismoilova"
     ];
 
     public static async Task SeedAsync(ApplicationDbContext db, IFinanceService financeService, bool resetDatabase = false)
@@ -113,10 +62,10 @@ public static class DbSeeder
         if (resetDatabase || !await db.Teachers.AnyAsync())
         {
             await ClearDatabaseAsync(db);
-            await SeedFreshDataAsync(db);
+            await SeedFreshDataAsync(db, financeService);
             return;
         }
-        await EnsureOwnerAndCenterAsync(db);
+        await EnsureOwnerAndCenterAsync(db, financeService);
     }
 
     private static async Task ClearDatabaseAsync(ApplicationDbContext db)
@@ -136,25 +85,10 @@ public static class DbSeeder
         await db.WebsiteSettings.ExecuteDeleteAsync();
     }
 
-    private static async Task SeedFreshDataAsync(ApplicationDbContext db)
+    private static async Task SeedFreshDataAsync(ApplicationDbContext db, IFinanceService financeService)
     {
-        var centerEntities = Centers.Select(c => new LearningCenter
-        {
-            Name = c.Name,
-            Address = c.Address,
-            Phone = c.Phone,
-            Email = c.Email,
-            DescriptionJson = LocalizedText.Create(c.DescTg, c.DescRu, c.DescEn),
-            WorkingHours = c.Hours,
-            ShowOnWebsite = true,
-            WebsiteDisplayOrder = c.Order,
-            IsActive = true
-        }).ToList();
-
-        db.LearningCenters.AddRange(centerEntities);
-        await db.SaveChangesAsync();
-
-        var mainCenter = centerEntities[0];
+        var enrollmentIds = new List<Guid>();
+        var startDate = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
 
         db.UserAccounts.Add(new UserAccount
         {
@@ -164,98 +98,172 @@ public static class DbSeeder
             IsActive = true
         });
 
-        db.UserAccounts.Add(new UserAccount
+        for (var ci = 0; ci < CenterCount; ci++)
         {
-            Username = "admin",
-            PasswordHash = PasswordHasher.Hash("admin123"),
-            Role = UserRole.CenterAdmin,
-            CenterId = mainCenter.Id,
-            IsActive = true,
-            CanManagePayments = true
-        });
-
-        var teacherEntities = Teachers.Select(t => new Teacher
-        {
-            FirstName = t.First,
-            LastName = t.Last,
-            Subject = t.Subject,
-            Phone = $"+992 90 {100 + t.Order} {10 + t.Order} {20 + t.Order}",
-            BioJson = LocalizedText.Create(t.BioTg, t.BioRu, t.BioEn),
-            ExperienceJson = LocalizedText.Create(t.ExpTg, t.ExpRu, t.ExpEn),
-            PhotoUrl = $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(t.First + "+" + t.Last)}&size=256&background=d4af37&color=1a1a1a&bold=true",
-            ShowOnWebsite = true,
-            WebsiteDisplayOrder = t.Order,
-            IsActive = true,
-            CenterId = mainCenter.Id
-        }).ToList();
-
-        db.Teachers.AddRange(teacherEntities);
-        await db.SaveChangesAsync();
-
-        for (var i = 0; i < teacherEntities.Count; i++)
-        {
-            db.UserAccounts.Add(new UserAccount
+            var center = new LearningCenter
             {
-                Username = Teachers[i].Username,
-                PasswordHash = PasswordHasher.Hash("teacher123"),
-                Role = UserRole.Teacher,
-                TeacherId = teacherEntities[i].Id,
-                CenterId = mainCenter.Id,
-                IsActive = true,
-                CanManagePayments = i < 2
-            });
-        }
-
-        for (var ci = 0; ci < Courses.Length; ci++)
-        {
-            var c = Courses[ci];
-            var teacher = teacherEntities[ci % teacherEntities.Count];
-            var course = new Course
-            {
-                Name = c.Name,
-                Description = c.DescEn,
-                DefaultMonthlyFee = 0,
-                DurationMonths = 4 + ci,
-                IsArchived = false,
-                PublicDescriptionJson = LocalizedText.Create(c.DescTg, c.DescRu, c.DescEn),
-                WebsiteDurationJson = LocalizedText.Create(c.DurTg, c.DurRu, c.DurEn),
-                WebsiteScheduleJson = LocalizedText.Create(c.SchTg, c.SchRu, c.SchEn),
-                ShowOnWebsite = true,
-                WebsiteDisplayOrder = c.Order,
-                CenterId = mainCenter.Id
+                Name = CenterNames[ci],
+                Address = CenterAddresses[ci],
+                Phone = $"+992 90 {100 + ci} 00 00",
+                Email = $"center{ci + 1}@britishschool.tj",
+                DescriptionJson = LocalizedText.Create(
+                    $"Маркази British School — {CenterNames[ci]}",
+                    $"Центр British School — {CenterNames[ci]}",
+                    $"British School center — {CenterNames[ci]}"),
+                WorkingHours = "Пн–Ҷм: 08:00–20:00",
+                ShowOnWebsite = ci < 3,
+                WebsiteDisplayOrder = ci + 1,
+                IsActive = true
             };
-            db.Courses.Add(course);
+            db.LearningCenters.Add(center);
             await db.SaveChangesAsync();
 
-            db.Groups.Add(new Group
+            db.UserAccounts.Add(new UserAccount
             {
-                Name = $"{c.Name} — Group A",
-                CourseId = course.Id,
-                TeacherId = teacher.Id,
-                ScheduleDays = "Mon,Wed,Fri",
-                StartTime = "09:00",
-                EndTime = "10:30",
-                DaySchedules = """[{"day":"Mon","start":"09:00","end":"10:30"},{"day":"Wed","start":"09:00","end":"10:30"},{"day":"Fri","start":"09:00","end":"10:30"}]""",
-                IsActive = true
+                Username = $"admin{ci + 1}",
+                PasswordHash = PasswordHasher.Hash("admin123"),
+                Role = UserRole.CenterAdmin,
+                CenterId = center.Id,
+                IsActive = true,
+                CanManagePayments = true
             });
+            await db.SaveChangesAsync();
+
+            for (var ti = 0; ti < TeachersPerCenter; ti++)
+            {
+                var firstName = FirstNames[(ci * TeachersPerCenter + ti) % FirstNames.Length];
+                var lastName = LastNames[(ci * TeachersPerCenter + ti) % LastNames.Length];
+                var subject = Subjects[(ci * TeachersPerCenter + ti) % Subjects.Length];
+
+                var teacher = new Teacher
+                {
+                    FirstName = firstName,
+                    LastName = lastName,
+                    Subject = subject,
+                    Phone = $"+992 90 {200 + ci}{ti} {10 + ti} {20 + ti}",
+                    BioJson = LocalizedText.Create(
+                        $"Муаллими {subject} дар {CenterNames[ci]}",
+                        $"Преподаватель {subject} в {CenterNames[ci]}",
+                        $"{subject} teacher at {CenterNames[ci]}"),
+                    ExperienceJson = LocalizedText.Create("5+ сол", "5+ лет", "5+ years"),
+                    PhotoUrl = $"https://ui-avatars.com/api/?name={Uri.EscapeDataString(firstName + "+" + lastName)}&size=256&background=d4af37&color=1a1a1a&bold=true",
+                    ShowOnWebsite = ci < 3 && ti < 2,
+                    WebsiteDisplayOrder = ci * TeachersPerCenter + ti + 1,
+                    IsActive = true,
+                    CenterId = center.Id
+                };
+                db.Teachers.Add(teacher);
+                await db.SaveChangesAsync();
+
+                db.UserAccounts.Add(new UserAccount
+                {
+                    Username = $"teacher{ci + 1}_{ti + 1}",
+                    PasswordHash = PasswordHasher.Hash("teacher123"),
+                    Role = UserRole.Teacher,
+                    TeacherId = teacher.Id,
+                    CenterId = center.Id,
+                    IsActive = true,
+                    CanManagePayments = ti == 0
+                });
+                await db.SaveChangesAsync();
+
+                for (var coi = 0; coi < CoursesPerTeacher; coi++)
+                {
+                    var courseIndex = ci * TeachersPerCenter * CoursesPerTeacher + ti * CoursesPerTeacher + coi;
+                    var courseName = $"{CourseTemplates[courseIndex % CourseTemplates.Length]} ({firstName})";
+                    var durationMonths = 4 + (courseIndex % 3);
+
+                    var course = new Course
+                    {
+                        Name = courseName,
+                        Description = $"{courseName} at {CenterNames[ci]}",
+                        DefaultMonthlyFee = 0,
+                        DurationMonths = durationMonths,
+                        IsArchived = false,
+                        PublicDescriptionJson = LocalizedText.Create(
+                            $"Курси {courseName}",
+                            $"Курс {courseName}",
+                            $"Course {courseName}"),
+                        WebsiteDurationJson = LocalizedText.Create($"{durationMonths} моҳ", $"{durationMonths} мес.", $"{durationMonths} months"),
+                        WebsiteScheduleJson = LocalizedText.Create("2 маротиба дар ҳафта", "2 раза в неделю", "2 times per week"),
+                        ShowOnWebsite = ci < 3 && coi == 0,
+                        WebsiteDisplayOrder = courseIndex + 1,
+                        CenterId = center.Id
+                    };
+                    db.Courses.Add(course);
+                    await db.SaveChangesAsync();
+
+                    var group = new Group
+                    {
+                        Name = $"{courseName} — Group A",
+                        CourseId = course.Id,
+                        TeacherId = teacher.Id,
+                        ScheduleDays = "Mon,Wed,Fri",
+                        StartTime = "09:00",
+                        EndTime = "10:30",
+                        DaySchedules = """[{"day":"Mon","start":"09:00","end":"10:30"},{"day":"Wed","start":"09:00","end":"10:30"},{"day":"Fri","start":"09:00","end":"10:30"}]""",
+                        IsActive = true
+                    };
+                    db.Groups.Add(group);
+                    await db.SaveChangesAsync();
+
+                    var monthlyFee = 250m + (courseIndex % 5) * 50m;
+
+                    for (var si = 0; si < StudentsPerCourse; si++)
+                    {
+                        var studentIndex = courseIndex * StudentsPerCourse + si;
+                        var student = new Student
+                        {
+                            FirstName = FirstNames[studentIndex % FirstNames.Length],
+                            LastName = LastNames[(studentIndex / FirstNames.Length) % LastNames.Length],
+                            Phone = $"+992 91 {300 + (studentIndex % 100):D3} {(studentIndex % 90 + 10):D2} {(studentIndex % 80 + 10):D2}",
+                            Email = $"student{studentIndex + 1}@example.tj",
+                            IsActive = true,
+                            CenterId = center.Id
+                        };
+                        db.Students.Add(student);
+                        await db.SaveChangesAsync();
+
+                        var enrollment = new CourseEnrollment
+                        {
+                            StudentId = student.Id,
+                            CourseId = course.Id,
+                            GroupId = group.Id,
+                            StartDate = startDate,
+                            EndDate = startDate.AddMonths(durationMonths - 1),
+                            CustomMonthlyFee = monthlyFee,
+                            Status = EnrollmentStatus.Active,
+                            IsNewStudent = true
+                        };
+                        db.CourseEnrollments.Add(enrollment);
+                        await db.SaveChangesAsync();
+                        enrollmentIds.Add(enrollment.Id);
+                    }
+                }
+            }
         }
 
         if (!await db.WebsiteSettings.AnyAsync())
-        {
-            db.WebsiteSettings.Add(new WebsiteSettings { Id = 1, SatisfactionPercent = null });
-        }
+            db.WebsiteSettings.Add(new WebsiteSettings { SatisfactionPercent = 92 });
 
         await db.SaveChangesAsync();
+
+        foreach (var enrollmentId in enrollmentIds)
+            await financeService.GeneratePaymentPeriodsForEnrollmentAsync(enrollmentId);
+
+        Console.WriteLine($"[Seed] Created: 1 owner, {CenterCount} admins, {CenterCount * TeachersPerCenter} teachers, " +
+                          $"{CenterCount * TeachersPerCenter * CoursesPerTeacher} courses, " +
+                          $"{CenterCount * TeachersPerCenter * CoursesPerTeacher * StudentsPerCourse} students.");
     }
 
-    private static async Task EnsureOwnerAndCenterAsync(ApplicationDbContext db)
+    private static async Task EnsureOwnerAndCenterAsync(ApplicationDbContext db, IFinanceService financeService)
     {
         if (!await db.LearningCenters.AnyAsync())
-            await SeedFreshDataAsync(db);
+            await SeedFreshDataAsync(db, financeService);
 
         if (!await db.WebsiteSettings.AnyAsync())
         {
-            db.WebsiteSettings.Add(new WebsiteSettings { Id = 1 });
+            db.WebsiteSettings.Add(new WebsiteSettings());
             await db.SaveChangesAsync();
         }
         if (!await db.UserAccounts.AnyAsync(u => u.Role == UserRole.Owner))

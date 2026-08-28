@@ -25,7 +25,6 @@
       <th>{{ 'students.name' | t }}</th>
       <th>{{ 'students.phone' | t }}</th>
       <th>{{ 'students.startDate' | t }}</th>
-      <th>{{ 'students.monthlyFee' | t }}</th>
     </tr>
   </thead>
   <tbody>
@@ -33,7 +32,6 @@
       <td>{{ s.studentName }}</td>
       <td>{{ s.phone || '—' }}</td>
       <td>{{ s.startDate | date:'dd.MM.yyyy' }}</td>
-      <td>{{ s.monthlyFee | number:'1.0-0' }} TJS</td>
     </tr>
   </tbody>
 </table>

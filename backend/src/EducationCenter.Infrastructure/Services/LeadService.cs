@@ -84,9 +84,12 @@ public class LeadService(ApplicationDbContext db, ICurrentUserService currentUse
 
     public async Task<IReadOnlyList<CustomerLeadDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(currentUser);
-        var leads = await db.CustomerLeads
-            .Where(l => l.CenterId == centerId)
+        var centerId = CenterScope.GetFilterCenterId(currentUser);
+        var leadQuery = db.CustomerLeads.AsQueryable();
+        if (centerId.HasValue)
+            leadQuery = leadQuery.Where(l => l.CenterId == centerId.Value);
+
+        var leads = await leadQuery
             .OrderByDescending(l => l.CreatedAt)
             .ToListAsync(cancellationToken);
         return leads.Select(Map).ToList();
@@ -97,9 +100,12 @@ public class LeadService(ApplicationDbContext db, ICurrentUserService currentUse
         if (string.IsNullOrWhiteSpace(dto.Message))
             throw new InvalidOperationException("Message is required.");
 
-        var centerId = CenterScope.RequireScopedCenterId(currentUser);
-        var lead = await db.CustomerLeads.FirstOrDefaultAsync(
-            l => l.Id == id && l.CenterId == centerId, cancellationToken)
+        var centerId = CenterScope.GetFilterCenterId(currentUser);
+        var leadQuery = db.CustomerLeads.Where(l => l.Id == id);
+        if (centerId.HasValue)
+            leadQuery = leadQuery.Where(l => l.CenterId == centerId.Value);
+
+        var lead = await leadQuery.FirstOrDefaultAsync(cancellationToken)
             ?? throw new InvalidOperationException("Lead not found.");
 
 
@@ -122,9 +128,12 @@ public class LeadService(ApplicationDbContext db, ICurrentUserService currentUse
 
     public async Task<int> GetNewCountAsync(CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(currentUser);
-        return await db.CustomerLeads.CountAsync(
-            l => l.CenterId == centerId && l.Status == LeadStatus.New, cancellationToken);
+        var centerId = CenterScope.GetFilterCenterId(currentUser);
+        var leadQuery = db.CustomerLeads.Where(l => l.Status == LeadStatus.New);
+        if (centerId.HasValue)
+            leadQuery = leadQuery.Where(l => l.CenterId == centerId.Value);
+
+        return await leadQuery.CountAsync(cancellationToken);
     }
 
 

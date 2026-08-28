@@ -128,5 +128,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             e.Property(x => x.AdminMessage).HasMaxLength(2000);
             e.HasOne(x => x.Center).WithMany(x => x.Leads).HasForeignKey(x => x.CenterId);
         });
+
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
+                     .SelectMany(entity => entity.GetForeignKeys())
+                     .Where(fk => fk.DeleteBehavior == DeleteBehavior.Cascade))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 }

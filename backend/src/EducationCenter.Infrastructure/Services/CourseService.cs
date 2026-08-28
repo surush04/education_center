@@ -155,7 +155,7 @@ public class GroupStudentService : IGroupStudentService
             e.Student.FullName,
             e.Student.Phone,
             e.StartDate,
-            e.CustomMonthlyFee ?? e.Course.DefaultMonthlyFee,
+            e.CustomMonthlyFee ?? 0,
             e.IsNewStudent)).ToList();
     }
 
@@ -165,8 +165,18 @@ public class GroupStudentService : IGroupStudentService
         if (groupId.HasValue)
             await CenterScope.EnsureGroupAccessAsync(_db, _currentUser, groupId.Value, cancellationToken);
 
-        var centerId = CenterScope.RequireScopedCenterId(_currentUser);
-        var query = _db.Students.Where(s => s.CenterId == centerId);
+        var centerId = CenterScope.GetFilterCenterId(_currentUser);
+        if (!centerId.HasValue && groupId.HasValue)
+        {
+            centerId = await _db.Groups
+                .Where(g => g.Id == groupId.Value)
+                .Select(g => (Guid?)g.Course.CenterId)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        var query = centerId.HasValue
+            ? _db.Students.Where(s => s.CenterId == centerId.Value)
+            : _db.Students;
         if (!string.IsNullOrWhiteSpace(search))
         {
             var termLower = search.Trim().ToLower();
@@ -312,7 +322,7 @@ public class GroupStudentService : IGroupStudentService
             student.FullName,
             student.Phone,
             enrollment.StartDate,
-            dto.CustomMonthlyFee ?? group.Course.DefaultMonthlyFee,
+            dto.CustomMonthlyFee ?? 0,
             enrollment.IsNewStudent);
     }
 
@@ -350,21 +360,23 @@ public class GroupStudentService : IGroupStudentService
             enrollment.Student.FullName,
             enrollment.Student.Phone,
             enrollment.StartDate,
-            enrollment.CustomMonthlyFee ?? enrollment.Course.DefaultMonthlyFee,
+            enrollment.CustomMonthlyFee ?? 0,
             enrollment.IsNewStudent);
     }
 
     public async Task<IReadOnlyList<StudentOverviewDto>> GetStudentsOverviewAsync(CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(_currentUser);
-        var enrollments = await _db.CourseEnrollments
+        var centerId = CenterScope.GetFilterCenterId(_currentUser);
+        var enrollmentQuery = _db.CourseEnrollments
             .Include(e => e.Student)
             .Include(e => e.Course)
             .Include(e => e.Group).ThenInclude(g => g.Teacher)
             .Include(e => e.PaymentPeriods)
-            .Where(e => e.Student.CenterId == centerId &&
-                (e.Status == EnrollmentStatus.Active || e.Status == EnrollmentStatus.Completed))
-            .ToListAsync(cancellationToken);
+            .Where(e => e.Status == EnrollmentStatus.Active || e.Status == EnrollmentStatus.Completed);
+        if (centerId.HasValue)
+            enrollmentQuery = enrollmentQuery.Where(e => e.Student.CenterId == centerId.Value);
+
+        var enrollments = await enrollmentQuery.ToListAsync(cancellationToken);
 
         return enrollments
             .Select(e =>

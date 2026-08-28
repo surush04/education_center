@@ -33,6 +33,18 @@ export class WebsiteService {
     return this.http.put<WebsiteTeacher>(`${this.baseUrl}/teachers/${id}`, dto);
   }
 
+  setTeacherVisibility(id: string, showOnWebsite: boolean) {
+    return this.http.patch<WebsiteTeacher>(`${this.baseUrl}/teachers/${id}/visibility`, { showOnWebsite });
+  }
+
+  setCourseVisibility(id: string, showOnWebsite: boolean) {
+    return this.http.patch<WebsiteCourse>(`${this.baseUrl}/courses/${id}/visibility`, { showOnWebsite });
+  }
+
+  setCenterVisibility(id: string, showOnWebsite: boolean) {
+    return this.http.patch<WebsiteCenter>(`${this.baseUrl}/centers/${id}/visibility`, { showOnWebsite });
+  }
+
   updateCourse(id: string, dto: UpdateWebsiteCourseRequest) {
     return this.http.put<WebsiteCourse>(`${this.baseUrl}/courses/${id}`, dto);
   }

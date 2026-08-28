@@ -4,8 +4,8 @@
   --ec-surface-2: #faf8f4;
   --ec-border: #e8e4dc;
   --ec-border-soft: #f0ece4;
-  --ec-text: #0a0a0a;
-  --ec-muted: #5c5c5c;
+  --ec-text: #1a1a1a;
+  --ec-muted: #6b6560;
   --ec-primary: #c9a227;
   --ec-primary-dark: #9a7b1a;
   --ec-primary-soft: #faf3dc;
@@ -18,13 +18,15 @@
   --ec-warning-soft: #fffbeb;
   --ec-danger: #dc2626;
   --ec-danger-soft: #fef2f2;
-  --ec-sidebar-w: 196px;
-  --ec-sidebar-w-collapsed: 56px;
-  --ec-radius: 10px;
-  --ec-radius-sm: 7px;
-  --ec-shadow: 0 1px 3px rgba(10, 10, 10, 0.06);
-  --ec-shadow-md: 0 8px 32px rgba(10, 10, 10, 0.1);
-  --ec-gap: 0.65rem;
-  --ec-page-pad: 0.75rem;
+  --ec-radius: 12px;
+  --ec-radius-sm: 8px;
+  --ec-shadow: 0 1px 2px rgba(10, 10, 10, 0.05);
+  --ec-shadow-md: 0 8px 24px rgba(10, 10, 10, 0.08);
+  --ec-gap: 0.75rem;
+  --ec-page-pad: 1rem;
   --ec-font-display: "Georgia", "Times New Roman", serif;
+  --ec-focus-ring: 0 0 0 3px rgba(201, 162, 39, 0.22);
+  --ec-transition: 0.15s ease;
+  --ec-content-max: 1400px;
+  --ec-sticky-shadow: 4px 0 8px -4px rgba(10, 10, 10, 0.06);
 }

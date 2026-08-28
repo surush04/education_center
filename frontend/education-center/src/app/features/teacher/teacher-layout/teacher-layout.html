@@ -12,12 +12,7 @@
       </nav>
 
       <div class="ec-header-actions">
-        <app-language-switcher />
-        <div class="ec-user-pill">
-          <span class="ec-user-avatar">{{ initials }}</span>
-          <span class="ec-user-name">{{ user?.displayName }}</span>
-        </div>
-        <button type="button" class="ec-logout" (click)="logout()">{{ 'nav.logout' | t }}</button>
+        <app-user-account-menu />
       </div>
     </div>
   </header>

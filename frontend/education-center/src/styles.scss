@@ -6,16 +6,30 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   font-family: 'Segoe UI', Inter, system-ui, sans-serif;
   color: var(--ec-text);
   background: var(--ec-bg);
   -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
 }
 
 button, input, select, textarea {
   font: inherit;
+}
+
+a {
+  color: var(--ec-primary-dark);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
 }
 
 @import 'styles/modals';

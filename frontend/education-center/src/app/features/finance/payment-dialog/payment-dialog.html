@@ -54,7 +54,7 @@
 
 
 
-    <form [formGroup]="form" (ngSubmit)="save()">
+    <form [formGroup]="form" (ngSubmit)="save()" *ngIf="!readOnly">
 
       <label class="ec-field">
 
@@ -108,6 +108,9 @@
 
     </form>
 
+    <div class="ec-modal-actions" *ngIf="readOnly">
+      <button type="button" class="ec-btn secondary" (click)="close()">{{ 'common.close' | t }}</button>
+    </div>
   </div>
 
 </div>

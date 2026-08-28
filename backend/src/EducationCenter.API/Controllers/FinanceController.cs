@@ -1,12 +1,14 @@
 using EducationCenter.Application.DTOs.Finance;
 using EducationCenter.Application.Interfaces;
 using EducationCenter.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EducationCenter.API.Controllers;
 
 [ApiController]
 [Route("api/finance")]
+[Authorize(Roles = "CenterAdmin,Owner,Teacher")]
 public class FinanceController(IFinanceService financeService) : ControllerBase
 {
     [HttpGet("payment-periods")]

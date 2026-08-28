@@ -57,7 +57,6 @@ export class CoursesAdminComponent implements OnInit {
   form = this.fb.group({
     name: ['', Validators.required],
     description: [''],
-    defaultMonthlyFee: [500, [Validators.required, Validators.min(1)]],
     durationMonths: [6, [Validators.required, Validators.min(1)]],
     teacherId: ['', Validators.required],
     groupName: ['']
@@ -108,7 +107,7 @@ export class CoursesAdminComponent implements OnInit {
   openModal(): void {
     this.error = '';
     this.message = '';
-    this.form.reset({ defaultMonthlyFee: 500, durationMonths: 6 });
+    this.form.reset({ durationMonths: 6 });
     this.daySchedules = [];
     this.showModal = true;
   }
@@ -150,7 +149,7 @@ export class CoursesAdminComponent implements OnInit {
     this.courseService.createCourse({
       name: value.name!,
       description: value.description || undefined,
-      defaultMonthlyFee: Number(value.defaultMonthlyFee),
+      defaultMonthlyFee: 0,
       durationMonths: Number(value.durationMonths),
       teacherId: value.teacherId!,
       groupName: value.groupName || undefined,
@@ -159,7 +158,7 @@ export class CoursesAdminComponent implements OnInit {
       next: () => {
         this.message = this.i18n.t('courses.created');
         this.showModal = false;
-        this.form.reset({ defaultMonthlyFee: 500, durationMonths: 6 });
+        this.form.reset({ durationMonths: 6 });
         this.daySchedules = [];
         this.activeTab = 'active';
         this.load();

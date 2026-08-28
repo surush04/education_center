@@ -45,18 +45,18 @@
 </div>
 
 <p class="hint-bar" *ngIf="canEditAttendance">
-  <span class="legend legend--present">Ҳаст</span>
-  <span class="legend legend--absent">Нест</span>
-  — барои ғоибӣ сабаб навишта мешавад (масalan «Саро нест»)
+  ✓ = Ҳаст, ✗ = Нест — вақте касе охирин рӯзро ишора кунад, рӯзи нав холӣ кушода мешавад
 </p>
 <p class="hint-bar" *ngIf="canEditPayments">{{ 'journal.paymentHintEdit' | t }}</p>
 <p class="hint-bar" *ngIf="!canEditPayments && !journal?.isArchived">{{ 'journal.paymentHintView' | t }}</p>
 <p class="hint-bar" *ngIf="journal?.isArchived">{{ 'journal.archived' | t }}</p>
 
-<p class="success" *ngIf="message">{{ message }}</p>
-<p class="error" *ngIf="error">{{ error }}</p>
+<p class="ec-success" *ngIf="message">{{ message }}</p>
+<p class="ec-error" *ngIf="error">{{ error }}</p>
 
-<div class="ec-table-scroll" *ngIf="journal">
+<div class="ec-table-wrap" *ngIf="journal">
+  <p class="ec-scroll-hint">← барои дидани рӯзҳои бештар, таблицаро ба чап ё рост кашед →</p>
+  <div class="ec-table-scroll">
   <table class="ec-table ec-table-compact journal-table">
     <thead>
       <tr>
@@ -68,33 +68,31 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let row of journal.rows">
+      <tr *ngFor="let row of journal.rows; trackBy: trackRow">
         <td class="sticky col-name">
           <span>{{ row.studentName }}</span>
           <button type="button" class="edit-btn" *ngIf="canEditStudent"
             (click)="openEdit(row)">{{ 'students.edit' | t }}</button>
         </td>
         <td class="sticky col-phone">{{ row.phone || '—' }}</td>
-        <td *ngFor="let cell of row.attendanceCells"
+        <td *ngFor="let cell of row.attendanceCells; trackBy: trackCell"
           class="att-cell"
           [class.att-cell--present]="isPresent(cell)"
           [class.att-cell--absent]="isAbsent(cell)"
           [class.att-cell--empty]="isEmpty(cell)">
-          <div class="att-toggle" *ngIf="canEditAttendance; else attReadonly">
-            <button type="button" class="att-btn att-btn--present"
-              [class.active]="isPresent(cell)"
-              (click)="setPresent(row, cell)">Ҳаст</button>
-            <button type="button" class="att-btn att-btn--absent"
-              [class.active]="isAbsent(cell)"
-              (click)="setAbsent(row, cell)">Нест</button>
-          </div>
-          <ng-template #attReadonly>
-            <span class="att-badge" [class.present]="isPresent(cell)" [class.absent]="isAbsent(cell)" [class.empty]="isEmpty(cell)">
-              {{ isPresent(cell) ? 'Ҳаст' : isAbsent(cell) ? 'Нест' : '—' }}
-            </span>
-          </ng-template>
-          <button type="button" class="att-note" *ngIf="isAbsent(cell) && cell.note"
-            (click)="canEditAttendance && setAbsent(row, cell)">{{ cell.note }}</button>
+          <select
+            class="att-select"
+            [class.present]="isPresent(cell)"
+            [class.absent]="isAbsent(cell)"
+            [class.empty]="isEmpty(cell)"
+            [disabled]="!canEditAttendance"
+            [ngModel]="cellValue(cell)"
+            (ngModelChange)="onCellSelect(row, cell, $event)">
+            <option value="">—</option>
+            <option value="present">✓</option>
+            <option value="absent">✗</option>
+          </select>
+          <span class="hint" *ngIf="isAbsent(cell) && cell.note">{{ cell.note }}</span>
         </td>
         <td class="pay-cell"
           [class]="paymentClass(row.payment.status)"
@@ -111,12 +109,14 @@
       </tr>
     </tbody>
   </table>
+  </div>
 </div>
 
 <p *ngIf="journal && journal.rows.length === 0">Ҳоло донишҷӯ нест.</p>
 
 <app-payment-dialog
   [visible]="paymentDialogVisible"
+  [readOnly]="!canEditPayments"
   [paymentPeriodId]="selectedPeriodId"
   (closed)="paymentDialogVisible = false"
   (saved)="onPaymentSaved()"

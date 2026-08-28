@@ -4,6 +4,7 @@ using EducationCenter.Application.DTOs.Finance;
 using EducationCenter.Application.Interfaces;
 using EducationCenter.Domain.Entities;
 using EducationCenter.Domain.Enums;
+using EducationCenter.Domain.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace EducationCenter.Application.Services;
@@ -23,6 +24,7 @@ public class FinanceService : IFinanceService
 
     public async Task<IReadOnlyList<PaymentPeriodDto>> GetPaymentPeriodsAsync(FinanceFilterDto filter, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         await RefreshOverdueStatusesAsync(cancellationToken);
         var query = BuildPaymentPeriodQuery(filter);
         var items = await query.OrderBy(p => p.Year).ThenBy(p => p.Month).ToListAsync(cancellationToken);
@@ -31,6 +33,7 @@ public class FinanceService : IFinanceService
 
     public async Task<PaymentPeriodDetailDto?> GetPaymentPeriodByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         await RefreshOverdueStatusesAsync(cancellationToken);
         var period = await PaymentPeriodQuery().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (period is null) return null;
@@ -62,6 +65,7 @@ public class FinanceService : IFinanceService
 
     public async Task<PaymentPeriodDto> CreatePaymentPeriodAsync(CreatePaymentPeriodDto dto, CancellationToken cancellationToken = default)
     {
+        await EnsureCanManagePaymentsAsync(cancellationToken);
         var enrollment = await _db.Set<CourseEnrollment>()
             .Include(e => e.Student)
             .Include(e => e.Course)
@@ -100,6 +104,7 @@ public class FinanceService : IFinanceService
 
     public async Task<PaymentPeriodDto> UpdatePaymentPeriodAsync(Guid id, UpdatePaymentPeriodDto dto, CancellationToken cancellationToken = default)
     {
+        await EnsureCanManagePaymentsAsync(cancellationToken);
         var period = await PaymentPeriodQuery().FirstOrDefaultAsync(p => p.Id == id, cancellationToken)
             ?? throw new InvalidOperationException("Payment period not found.");
 
@@ -175,6 +180,7 @@ public class FinanceService : IFinanceService
 
     public async Task<IReadOnlyList<PaymentTransactionDto>> GetPaymentTransactionsAsync(FinanceFilterDto filter, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         var query = ApplyCenterScope(_db.Set<PaymentTransaction>()
             .Include(t => t.Student)
             .Include(t => t.CourseEnrollment).ThenInclude(e => e.Course)
@@ -188,6 +194,7 @@ public class FinanceService : IFinanceService
 
     public async Task<PaymentJournalDto> GetPaymentJournalAsync(FinanceFilterDto filter, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         await RefreshOverdueStatusesAsync(cancellationToken);
 
         var year = filter.Year ?? DateTime.UtcNow.Year;
@@ -243,7 +250,7 @@ public class FinanceService : IFinanceService
                 enrollment.StudentId,
                 enrollment.Student.FullName,
                 enrollment.Id,
-                enrollment.Course.Name,
+                enrollment.Group.Name,
                 cells);
         }).OrderBy(r => r.StudentName).ToList();
 
@@ -251,13 +258,20 @@ public class FinanceService : IFinanceService
     }
 
     public async Task<StudentFinanceSummaryDto?> GetStudentFinanceAsync(Guid studentId, CancellationToken cancellationToken = default)
-        => await BuildStudentFinanceSummary(studentId, cancellationToken);
+    {
+        EnsureCanViewFinance();
+        return await BuildStudentFinanceSummary(studentId, cancellationToken);
+    }
 
     public async Task<StudentFinanceSummaryDto?> GetStudentFinanceHistoryAsync(Guid studentId, CancellationToken cancellationToken = default)
-        => await BuildStudentFinanceSummary(studentId, cancellationToken);
+    {
+        EnsureCanViewFinance();
+        return await BuildStudentFinanceSummary(studentId, cancellationToken);
+    }
 
     public async Task<DebtSummaryDto> GetDebtsAsync(FinanceFilterDto filter, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         await RefreshOverdueStatusesAsync(cancellationToken);
         var query = BuildPaymentPeriodQuery(filter).Where(p => p.RemainingAmount > 0);
         var periods = await query.ToListAsync(cancellationToken);
@@ -296,6 +310,7 @@ public class FinanceService : IFinanceService
 
     public async Task<FinanceReportDto> GetReportsAsync(FinanceFilterDto filter, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         var periods = await BuildPaymentPeriodQuery(filter).ToListAsync(cancellationToken);
         var transactions = await ApplyTransactionFilters(
             ApplyCenterScope(_db.Set<PaymentTransaction>().Include(t => t.Student).Include(t => t.CourseEnrollment).ThenInclude(e => e.Course).Include(t => t.PaymentPeriod), filter.Consolidated),
@@ -313,6 +328,7 @@ public class FinanceService : IFinanceService
 
     public async Task<FinanceDashboardDto> GetDashboardStatsAsync(int? year, int? month, bool consolidated = false, CancellationToken cancellationToken = default)
     {
+        EnsureCanViewFinance();
         await RefreshOverdueStatusesAsync(cancellationToken);
         var now = DateTime.UtcNow;
         var targetYear = year ?? now.Year;
@@ -380,6 +396,7 @@ public class FinanceService : IFinanceService
 
     public async Task GeneratePaymentPeriodsForEnrollmentAsync(Guid enrollmentId, CancellationToken cancellationToken = default)
     {
+        await EnsureCanManagePaymentsAsync(cancellationToken);
         var enrollment = await _db.Set<CourseEnrollment>()
             .Include(e => e.Course)
             .FirstOrDefaultAsync(e => e.Id == enrollmentId, cancellationToken)
@@ -622,6 +639,15 @@ public class FinanceService : IFinanceService
 
     private static string? AppendNote(string? note, string extra)
         => string.IsNullOrWhiteSpace(note) ? extra : $"{note}; {extra}";
+
+    private void EnsureCanViewFinance()
+    {
+        if (_currentUser.Role is UserRole.Owner or UserRole.CenterAdmin) return;
+        if (_currentUser.Role == UserRole.Teacher &&
+            (_currentUser.HasPermission(PermissionKeys.FinanceView) || _currentUser.CanManagePayments))
+            return;
+        throw new UnauthorizedAccessException("You do not have permission to view finance data.");
+    }
 
     private async Task EnsureCanManagePaymentsAsync(CancellationToken cancellationToken)
     {

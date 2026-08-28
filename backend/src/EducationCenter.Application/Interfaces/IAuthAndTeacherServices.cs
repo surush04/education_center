@@ -32,6 +32,7 @@ public interface ITeacherService
     Task<TeacherDto> UpdateCredentialsAsync(Guid teacherId, UpdateTeacherCredentialsDto dto, CancellationToken cancellationToken = default);
     Task AssignGroupsAsync(Guid teacherId, AssignTeacherGroupsDto dto, CancellationToken cancellationToken = default);
     Task SetPaymentAccessAsync(Guid teacherId, SetTeacherPaymentAccessDto dto, CancellationToken cancellationToken = default);
+    Task<TeacherDto> SetStatusAsync(Guid teacherId, SetTeacherStatusDto dto, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<TeacherCabinetGroupDto>> GetMyGroupsAsync(CancellationToken cancellationToken = default);
 }
 
@@ -60,7 +61,7 @@ public interface IGroupStudentService
 public interface IGroupJournalService
 {
     Task<GroupJournalDto?> GetGroupJournalAsync(Guid groupId, CancellationToken cancellationToken = default);
-    Task SaveAttendanceCellAsync(Guid groupId, SaveJournalAttendanceCellDto dto, CancellationToken cancellationToken = default);
+    Task<GroupJournalDto?> SaveAttendanceCellAsync(Guid groupId, SaveJournalAttendanceCellDto dto, CancellationToken cancellationToken = default);
     Task UpdateEnrollmentJournalAsync(Guid enrollmentId, UpdateEnrollmentJournalDto dto, CancellationToken cancellationToken = default);
 }
 

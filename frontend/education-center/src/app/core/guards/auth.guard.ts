@@ -27,11 +27,8 @@ export const ownerOnlyGuard: CanActivateFn = () => {
 
 export const centerContextGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  const ctx = inject(CenterContextService);
-  const router = inject(Router);
   if (!auth.isOwner) return true;
-  if (ctx.hasActiveCenter) return true;
-  return router.createUrlTree(['/centers']);
+  return true;
 };
 
 export const teacherGuard: CanActivateFn = () => {
@@ -47,6 +44,6 @@ export const loginGuard: CanActivateFn = () => {
   const router = inject(Router);
   if (!auth.isLoggedIn) return true;
   if (auth.isTeacher) return router.createUrlTree(['/teacher']);
-  if (auth.isOwner) return router.createUrlTree(['/centers']);
+  if (auth.isOwner) return router.createUrlTree(['/dashboard']);
   return router.createUrlTree(['/dashboard']);
 };

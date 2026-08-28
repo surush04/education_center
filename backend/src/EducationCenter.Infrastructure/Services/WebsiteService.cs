@@ -88,7 +88,7 @@ public class WebsiteService(
     {
         var settings = await db.WebsiteSettings.FirstOrDefaultAsync(cancellationToken);
         if (settings is not null) return settings;
-        settings = new Domain.Entities.WebsiteSettings { Id = 1 };
+        settings = new Domain.Entities.WebsiteSettings();
         db.WebsiteSettings.Add(settings);
         await db.SaveChangesAsync(cancellationToken);
         return settings;
@@ -132,7 +132,7 @@ public class WebsiteService(
 
     public async Task<IReadOnlyList<WebsiteTeacherAdminDto>> GetTeachersForAdminAsync(CancellationToken cancellationToken = default)
     {
-        var query = ScopeTeachers(db.Teachers);
+        var query = ScopeTeachers(db.Teachers.Include(t => t.Center));
         var teachers = await query.OrderBy(t => t.WebsiteDisplayOrder).ThenBy(t => t.LastName).ToListAsync(cancellationToken);
         return teachers.Select(MapTeacherAdmin).ToList();
     }
@@ -165,6 +165,36 @@ public class WebsiteService(
         teacher.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return MapTeacherAdmin(teacher);
+    }
+
+    public async Task<WebsiteTeacherAdminDto> SetTeacherVisibilityAsync(Guid id, SetWebsiteVisibilityDto dto, CancellationToken cancellationToken = default)
+    {
+        var teacher = await ScopeTeachers(db.Teachers.Include(t => t.Center)).FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException("Teacher not found.");
+        teacher.ShowOnWebsite = dto.ShowOnWebsite;
+        teacher.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return MapTeacherAdmin(teacher);
+    }
+
+    public async Task<WebsiteCourseAdminDto> SetCourseVisibilityAsync(Guid id, SetWebsiteVisibilityDto dto, CancellationToken cancellationToken = default)
+    {
+        var course = await ScopeCourses(db.Courses).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException("Course not found.");
+        course.ShowOnWebsite = dto.ShowOnWebsite;
+        course.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return MapCourseAdmin(course);
+    }
+
+    public async Task<WebsiteCenterAdminDto> SetCenterVisibilityAsync(Guid id, SetWebsiteVisibilityDto dto, CancellationToken cancellationToken = default)
+    {
+        var center = await ScopeCenters(db.LearningCenters).FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException("Center not found.");
+        center.ShowOnWebsite = dto.ShowOnWebsite;
+        center.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return MapCenterAdmin(center);
     }
 
     public async Task<WebsiteCourseAdminDto> UpdateCourseAsync(Guid id, UpdateWebsiteCourseDto dto, CancellationToken cancellationToken = default)
@@ -266,9 +296,9 @@ public class WebsiteService(
         counts.Students, counts.Teachers, counts.Courses);
 
     private static WebsiteTeacherAdminDto MapTeacherAdmin(Domain.Entities.Teacher t) => new(
-        t.Id, t.FullName, t.Subject,
+        t.Id, t.FullName, t.Center?.Name, t.Subject,
         ParseField(t.BioJson), ParseField(t.ExperienceJson),
-        t.PhotoUrl, t.ShowOnWebsite, t.WebsiteDisplayOrder);
+        t.PhotoUrl, t.IsActive, t.ShowOnWebsite, t.WebsiteDisplayOrder);
 
     private static WebsiteCourseAdminDto MapCourseAdmin(Domain.Entities.Course c) => new(
         c.Id, c.Name,

@@ -1,57 +1,92 @@
+// ── Page shell ──────────────────────────────────────────────
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--ec-gap);
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+
+  > div:first-child,
+  > a:first-child + * {
+    min-width: 0;
+  }
 
   h2 {
     margin: 0 0 0.15rem;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--ec-text);
+    line-height: 1.25;
   }
 
   p {
     margin: 0;
     color: var(--ec-muted);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  a {
+    color: var(--ec-primary-dark);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .ec-add-btn,
+  .ec-btn.primary {
+    flex-shrink: 0;
   }
 }
 
+// ── Cards ───────────────────────────────────────────────────
 .ec-card {
   background: var(--ec-surface);
   border: 1px solid var(--ec-border);
   border-radius: var(--ec-radius);
   box-shadow: var(--ec-shadow);
-  overflow: hidden;
+  overflow: visible;
 }
 
+.ec-card--padded {
+  padding: 0.85rem 1rem;
+}
+
+// ── Tabs ────────────────────────────────────────────────────
 .ec-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.3rem;
+  gap: 0.35rem;
+  padding: 0.35rem;
   background: var(--ec-surface-2);
   border: 1px solid var(--ec-border-soft);
   border-radius: var(--ec-radius);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
 
   button {
     border: none;
     background: transparent;
     border-radius: var(--ec-radius-sm);
-    padding: 0.42rem 0.75rem;
+    padding: 0.5rem 0.85rem;
     cursor: pointer;
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--ec-muted);
-    transition: background 0.15s, color 0.15s;
+    transition: background var(--ec-transition), color var(--ec-transition);
+    white-space: nowrap;
   }
 
   button:hover {
     color: var(--ec-text);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.85);
   }
 
   button.active {
@@ -61,24 +96,50 @@
   }
 }
 
+// ── Tables & scroll ─────────────────────────────────────────
+.ec-scroll-hint {
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--ec-muted);
+  background: var(--ec-surface-2);
+  border-bottom: 1px solid var(--ec-border-soft);
+  text-align: center;
+}
+
 .ec-table-scroll {
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
+  border-radius: 0 0 var(--ec-radius) var(--ec-radius);
 
   &::-webkit-scrollbar {
-    height: 5px;
+    height: 8px;
   }
 
   &::-webkit-scrollbar-track {
     background: var(--ec-surface-2);
+    border-radius: 0 0 var(--ec-radius) var(--ec-radius);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #c5ceda;
+    background: #c9b896;
     border-radius: 99px;
+    border: 2px solid var(--ec-surface-2);
+
+    &:hover {
+      background: var(--ec-primary);
+    }
   }
+}
+
+.ec-table-wrap {
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  background: var(--ec-surface);
+  box-shadow: var(--ec-shadow);
+  overflow: hidden;
 }
 
 .ec-table {
@@ -87,28 +148,30 @@
   min-width: 640px;
 
   th, td {
-    padding: 0.48rem 0.6rem;
+    padding: 0.55rem 0.7rem;
     border-bottom: 1px solid var(--ec-border-soft);
     text-align: left;
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     vertical-align: middle;
+    line-height: 1.35;
   }
 
   th {
     background: var(--ec-surface-2);
     font-weight: 600;
     color: var(--ec-muted);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    position: sticky;
-    top: 0;
-    z-index: 1;
+  }
+
+  tbody tr {
+    transition: background var(--ec-transition);
   }
 
   tbody tr:hover {
-    background: #fafbff;
+    background: #fdfbf6;
   }
 
   tbody tr:last-child td {
@@ -120,37 +183,111 @@
   min-width: 480px;
 
   th, td {
-    padding: 0.35rem 0.45rem;
-    font-size: 0.76rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.8rem;
   }
 }
 
+// ── Buttons (unified) ───────────────────────────────────────
+.ec-btn,
+.ec-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: none;
+  border-radius: var(--ec-radius-sm);
+  padding: 0.45rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--ec-transition), filter var(--ec-transition), box-shadow var(--ec-transition);
+  line-height: 1.2;
+  text-decoration: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.ec-btn.primary,
+.ec-add-btn {
+  background: var(--ec-primary);
+  color: #fff;
+  box-shadow: var(--ec-shadow);
+
+  &:hover:not(:disabled) {
+    background: var(--ec-primary-dark);
+  }
+}
+
+.ec-btn.secondary {
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  border: 1px solid var(--ec-border);
+
+  &:hover:not(:disabled) {
+    background: var(--ec-surface-2);
+    border-color: #d5cfc4;
+  }
+}
+
+.ec-btn.danger {
+  background: var(--ec-danger-soft);
+  color: var(--ec-danger);
+  border: 1px solid #fecaca;
+
+  &:hover:not(:disabled) {
+    background: #fee2e2;
+  }
+}
+
+.ec-btn.sm,
+.ec-btn--sm {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.76rem;
+}
+
+.ec-btn.ghost,
+.ec-btn--ghost {
+  background: transparent;
+  color: var(--ec-primary-dark);
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: var(--ec-primary-soft);
+  }
+}
+
+// ── KPI & toolbar ───────────────────────────────────────────
 .ec-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-  gap: 0.55rem;
-  margin-bottom: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
 }
 
 .ec-kpi {
   background: var(--ec-surface);
   border: 1px solid var(--ec-border);
   border-radius: var(--ec-radius);
-  padding: 0.6rem 0.7rem;
+  padding: 0.75rem 0.85rem;
   box-shadow: var(--ec-shadow);
 
   span {
     display: block;
     color: var(--ec-muted);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
 
   strong {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     color: var(--ec-text);
   }
 
@@ -163,10 +300,10 @@
 .ec-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.65rem;
   align-items: end;
-  margin-bottom: 0.65rem;
-  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.85rem;
   background: var(--ec-surface);
   border: 1px solid var(--ec-border);
   border-radius: var(--ec-radius);
@@ -174,8 +311,8 @@
 
   label {
     display: grid;
-    gap: 0.15rem;
-    font-size: 0.68rem;
+    gap: 0.2rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: var(--ec-muted);
     text-transform: uppercase;
@@ -185,44 +322,75 @@
   input, select {
     border: 1px solid var(--ec-border);
     border-radius: var(--ec-radius-sm);
-    padding: 0.35rem 0.5rem;
-    font-size: 0.8rem;
-    min-width: 90px;
+    padding: 0.42rem 0.55rem;
+    font-size: 0.84rem;
+    min-width: 100px;
     background: var(--ec-surface);
+
+    &:focus {
+      outline: none;
+      border-color: var(--ec-primary);
+      box-shadow: var(--ec-focus-ring);
+    }
   }
 }
 
-.ec-add-btn {
-  border: none;
-  background: var(--ec-primary);
-  color: #fff;
-  border-radius: var(--ec-radius-sm);
-  padding: 0.45rem 0.8rem;
+// ── Hints & feedback ────────────────────────────────────────
+.hint-bar,
+.ec-hint-bar {
   font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: var(--ec-shadow);
-
-  &:hover {
-    background: var(--ec-primary-dark);
-  }
+  color: var(--ec-muted);
+  margin: 0 0 0.65rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--ec-primary-soft);
+  border-radius: var(--ec-radius-sm);
+  border-left: 3px solid var(--ec-primary);
+  line-height: 1.45;
 }
 
 .ec-empty,
-.ec-loading {
-  padding: 1.25rem;
+.ec-loading,
+.empty,
+.loading {
+  padding: 1.5rem 1rem;
   text-align: center;
   color: var(--ec-muted);
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   margin: 0;
+}
+
+.ec-error,
+.error {
+  color: var(--ec-danger);
+  font-size: 0.82rem;
+  margin: 0 0 0.65rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--ec-danger-soft);
+  border-radius: var(--ec-radius-sm);
+  border: 1px solid #fecaca;
+}
+
+.ec-success,
+.success {
+  color: var(--ec-success);
+  font-size: 0.82rem;
+  margin: 0 0 0.65rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--ec-success-soft);
+  border-radius: var(--ec-radius-sm);
+  border: 1px solid #99f6e4;
+}
+
+.ec-muted {
+  color: var(--ec-muted);
+  font-size: 0.82rem;
 }
 
 .ec-status {
   display: inline-block;
-  padding: 0.12rem 0.45rem;
+  padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
 
   &.paid { background: var(--ec-success-soft); color: var(--ec-success); }
@@ -230,12 +398,27 @@
   &.unpaid, &.overdue { background: var(--ec-danger-soft); color: var(--ec-danger); }
 }
 
+// ── Form inputs (global) ────────────────────────────────────
+input, select, textarea {
+  &:focus {
+    outline: none;
+    border-color: var(--ec-primary);
+    box-shadow: var(--ec-focus-ring);
+  }
+}
+
 @media (max-width: 640px) {
   .page-header {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .ec-main {
     padding: 0.75rem;
+  }
+
+  .ec-scroll-hint {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.5rem;
   }
 }

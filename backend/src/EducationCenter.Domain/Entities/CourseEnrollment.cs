@@ -23,5 +23,5 @@ public class CourseEnrollment : BaseEntity
     public ICollection<PaymentPeriod> PaymentPeriods { get; set; } = [];
     public ICollection<PaymentTransaction> PaymentTransactions { get; set; } = [];
 
-    public decimal MonthlyFee => CustomMonthlyFee ?? Course?.DefaultMonthlyFee ?? 0;
+    public decimal MonthlyFee => CustomMonthlyFee ?? 0;
 }

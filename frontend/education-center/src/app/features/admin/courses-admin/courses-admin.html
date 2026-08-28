@@ -64,16 +64,10 @@
       <input formControlName="description" autocomplete="off" />
     </label>
 
-    <div class="ec-field-row">
-      <label class="ec-field">
-        <span>{{ 'courses.monthlyFee' | t }}</span>
-        <input type="number" formControlName="defaultMonthlyFee" min="1" />
-      </label>
-      <label class="ec-field">
-        <span>{{ 'courses.duration' | t }}</span>
-        <input type="number" formControlName="durationMonths" min="1" />
-      </label>
-    </div>
+    <label class="ec-field">
+      <span>{{ 'courses.duration' | t }}</span>
+      <input type="number" formControlName="durationMonths" min="1" />
+    </label>
 
     <label class="ec-field">
       <span>{{ 'courses.teacher' | t }}</span>

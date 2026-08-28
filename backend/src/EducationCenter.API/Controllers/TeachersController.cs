@@ -67,6 +67,19 @@ public class TeachersController(ITeacherService teacherService) : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpPut("{id:guid}/status")]
+    public async Task<IActionResult> SetStatus(Guid id, [FromBody] SetTeacherStatusDto dto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await teacherService.SetStatusAsync(id, dto, cancellationToken));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }
 
 [ApiController]

@@ -165,6 +165,42 @@ export class WebsitePageComponent implements OnInit {
     });
   }
 
+  toggleTeacherVisibility(t: WebsiteTeacher, event: Event): void {
+    event.stopPropagation();
+    const next = !t.showOnWebsite;
+    this.website.setTeacherVisibility(t.id, next).subscribe({
+      next: updated => {
+        t.showOnWebsite = updated.showOnWebsite;
+        this.message = this.i18n.t('website.saved');
+      },
+      error: err => this.error = err.error?.message || this.i18n.t('common.error')
+    });
+  }
+
+  toggleCourseVisibility(c: WebsiteCourse, event: Event): void {
+    event.stopPropagation();
+    const next = !c.showOnWebsite;
+    this.website.setCourseVisibility(c.id, next).subscribe({
+      next: updated => {
+        c.showOnWebsite = updated.showOnWebsite;
+        this.message = this.i18n.t('website.saved');
+      },
+      error: err => this.error = err.error?.message || this.i18n.t('common.error')
+    });
+  }
+
+  toggleCenterVisibility(c: WebsiteCenter, event: Event): void {
+    event.stopPropagation();
+    const next = !c.showOnWebsite;
+    this.website.setCenterVisibility(c.id, next).subscribe({
+      next: updated => {
+        c.showOnWebsite = updated.showOnWebsite;
+        this.message = this.i18n.t('website.saved');
+      },
+      error: err => this.error = err.error?.message || this.i18n.t('common.error')
+    });
+  }
+
   saveTeacher(): void {
     if (!this.editingTeacher) return;
     const v = this.teacherForm.getRawValue();

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StudentEnrollmentPickerComponent } from '../student-enrollment-picker/student-enrollment-picker';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { I18nService } from '../../services/i18n.service';
@@ -31,7 +31,7 @@ export class StudentEnrollmentModalComponent implements OnChanges {
 
   form = this.fb.group({
     startDate: [new Date().toISOString().slice(0, 10)],
-    customMonthlyFee: ['']
+    customMonthlyFee: ['', [Validators.required, Validators.min(1)]]
   });
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -61,9 +61,13 @@ export class StudentEnrollmentModalComponent implements OnChanges {
     }
 
     const value = this.form.getRawValue();
+    if (!value.customMonthlyFee || Number(value.customMonthlyFee) < 1) {
+      this.error = this.i18n.t('enrollment.feeRequired');
+      return;
+    }
     const base = {
       startDate: value.startDate || undefined,
-      customMonthlyFee: value.customMonthlyFee ? Number(value.customMonthlyFee) : undefined
+      customMonthlyFee: Number(value.customMonthlyFee)
     };
     const request = picker.buildRequest(base);
     const successKey = picker.isNewMode ? 'enrollment.addedNew' : 'enrollment.addedContinuing';

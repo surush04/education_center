@@ -1,7 +1,8 @@
-import { HttpClient, HttpHeaders, HttpInterceptorFn } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
   AttendanceStatus,
   CreateTeacherRequest,
@@ -76,6 +77,11 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem('ec_active_center_id');
+    this.userSubject.next(null);
+
     return this.http.post<LoginResponse>(`${this.baseUrl}/login`, request).pipe(
       tap(response => {
         localStorage.setItem(TOKEN_KEY, response.accessToken);
@@ -145,6 +151,10 @@ export class TeacherAdminService {
   setPaymentAccess(teacherId: string, canManagePayments: boolean) {
     return this.http.put(`${this.baseUrl}/${teacherId}/payment-access`, { canManagePayments });
   }
+
+  setStatus(teacherId: string, dto: { isActive?: boolean; showOnWebsite?: boolean }) {
+    return this.http.put<Teacher>(`${this.baseUrl}/${teacherId}/status`, dto);
+  }
 }
 
 @Injectable({ providedIn: 'root' })
@@ -183,7 +193,7 @@ export class TeacherCabinetService {
   }
 
   saveJournalAttendanceCell(groupId: string, dto: import('../models/journal.models').SaveJournalAttendanceCellRequest) {
-    return this.http.post(apiUrl(`/api/groups/${groupId}/journal/attendance`), dto);
+    return this.http.post<import('../models/journal.models').GroupJournal>(apiUrl(`/api/groups/${groupId}/journal/attendance`), dto);
   }
 
   updateEnrollmentJournal(enrollmentId: string, dto: import('../models/journal.models').UpdateEnrollmentJournalRequest) {
@@ -217,4 +227,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   return next(req);
+};
+
+export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
+
+  return next(req).pipe(
+    catchError((err: HttpErrorResponse) => {
+      if (err.status === 401 && !req.url.includes('/api/auth/login')) {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        sessionStorage.removeItem('ec_active_center_id');
+        void router.navigate(['/login']);
+      }
+      return throwError(() => err);
+    })
+  );
 };

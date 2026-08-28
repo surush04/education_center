@@ -1,0 +1,54 @@
+<div class="user-menu-root" [class.open]="menuOpen">
+  <button
+    type="button"
+    class="user-menu-trigger"
+    [class.active]="menuOpen"
+    (click)="toggleMenu($event)"
+    [attr.aria-expanded]="menuOpen"
+    [attr.aria-label]="'nav.account' | t">
+    <span class="user-menu-avatar">{{ initials }}</span>
+    <span class="user-menu-label">{{ displayName }}</span>
+    <app-icon name="menu" size="sm" class="user-menu-chevron" />
+  </button>
+
+  <div class="user-menu-backdrop" *ngIf="menuOpen" (click)="closeMenu()"></div>
+
+  <div class="user-menu-panel" *ngIf="menuOpen" (click)="$event.stopPropagation()">
+    <section class="user-menu-section">
+      <h4>{{ 'nav.user' | t }}</h4>
+      <div class="user-info-card">
+        <span class="user-menu-avatar lg">{{ initials }}</span>
+        <div class="user-info-text">
+          <strong>{{ displayName }}</strong>
+          <span *ngIf="centerLabel" class="user-center">{{ centerLabel }}</span>
+          <span *ngIf="roleLabel" class="user-role">{{ roleLabel }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="user-menu-section">
+      <h4>{{ 'nav.language' | t }}</h4>
+      <div class="lang-row">
+        <button
+          type="button"
+          *ngFor="let code of langs"
+          class="lang-btn"
+          [class.active]="i18n.lang() === code"
+          (click)="pickLang(code)">
+          {{ 'lang.' + code | t }}
+        </button>
+      </div>
+    </section>
+
+    <section class="user-menu-section user-menu-actions">
+      <button *ngIf="showLeaveCenter" type="button" class="ec-btn secondary menu-action" (click)="leaveCenter()">
+        <app-icon name="centers" size="sm" />
+        {{ 'nav.leaveCenter' | t }}
+      </button>
+      <button type="button" class="ec-btn danger menu-action" (click)="logout()">
+        <app-icon name="user" size="sm" />
+        {{ 'nav.logout' | t }}
+      </button>
+    </section>
+  </div>
+</div>

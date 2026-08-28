@@ -50,6 +50,8 @@ export class PaymentDialogComponent implements OnChanges {
 
   @Input() visible = false;
 
+  @Input() readOnly = false;
+
   @Output() closed = new EventEmitter<void>();
 
   @Output() saved = new EventEmitter<void>();

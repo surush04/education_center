@@ -102,8 +102,8 @@ public class GroupStudentsController(
     {
         try
         {
-            await groupJournalService.SaveAttendanceCellAsync(groupId, dto, cancellationToken);
-            return Ok(new { message = "Saved." });
+            var journal = await groupJournalService.SaveAttendanceCellAsync(groupId, dto, cancellationToken);
+            return journal is null ? NotFound() : Ok(journal);
         }
         catch (UnauthorizedAccessException)
         {

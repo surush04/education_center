@@ -14,11 +14,12 @@ import { TranslatePipe } from '../../core/pipes/translate.pipe';
       <div>
         <h2>{{ 'dashboard.title' | t }}</h2>
         <p *ngIf="!isOwner">{{ 'dashboard.subtitle' | t }}</p>
+        <p *ngIf="isOwner && !centerName">{{ 'dashboard.subtitle' | t }}</p>
         <p *ngIf="isOwner && centerName">{{ 'dashboard.ownerCenter' | t }}: <strong>{{ centerName }}</strong></p>
       </div>
     </div>
     @for (key of [scopeKey]; track key) {
-      <app-finance-dashboard [consolidated]="false"></app-finance-dashboard>
+      <app-finance-dashboard [consolidated]="consolidated"></app-finance-dashboard>
     }
   `
 })
@@ -35,6 +36,10 @@ export class DashboardComponent {
   }
 
   get scopeKey(): string {
-    return this.centerContext.activeCenter?.id ?? 'admin';
+    return `${this.consolidated}|${this.centerContext.activeCenter?.id ?? 'all'}`;
+  }
+
+  get consolidated(): boolean {
+    return this.isOwner && !this.centerContext.hasActiveCenter;
   }
 }

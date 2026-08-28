@@ -119,7 +119,7 @@ public class EnrollmentsController(ApplicationDbContext db, IFinanceService fina
                 GroupName = e.Group.Name,
                 e.StartDate,
                 e.EndDate,
-                MonthlyFee = e.CustomMonthlyFee ?? e.Course.DefaultMonthlyFee,
+                MonthlyFee = e.CustomMonthlyFee ?? 0,
                 e.Status
             })
             .ToListAsync(cancellationToken);

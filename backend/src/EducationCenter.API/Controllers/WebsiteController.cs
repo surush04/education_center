@@ -38,6 +38,27 @@ public class WebsiteController(IWebsiteService websiteService) : ControllerBase
         catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
     }
 
+    [HttpPatch("teachers/{id:guid}/visibility")]
+    public async Task<IActionResult> SetTeacherVisibility(Guid id, [FromBody] Application.DTOs.Website.SetWebsiteVisibilityDto dto, CancellationToken cancellationToken)
+    {
+        try { return Ok(await websiteService.SetTeacherVisibilityAsync(id, dto, cancellationToken)); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
+    [HttpPatch("courses/{id:guid}/visibility")]
+    public async Task<IActionResult> SetCourseVisibility(Guid id, [FromBody] Application.DTOs.Website.SetWebsiteVisibilityDto dto, CancellationToken cancellationToken)
+    {
+        try { return Ok(await websiteService.SetCourseVisibilityAsync(id, dto, cancellationToken)); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
+    [HttpPatch("centers/{id:guid}/visibility")]
+    public async Task<IActionResult> SetCenterVisibility(Guid id, [FromBody] Application.DTOs.Website.SetWebsiteVisibilityDto dto, CancellationToken cancellationToken)
+    {
+        try { return Ok(await websiteService.SetCenterVisibilityAsync(id, dto, cancellationToken)); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
     [HttpPut("courses/{id:guid}")]
     public async Task<IActionResult> UpdateCourse(Guid id, [FromBody] Application.DTOs.Website.UpdateWebsiteCourseDto dto, CancellationToken cancellationToken)
     {

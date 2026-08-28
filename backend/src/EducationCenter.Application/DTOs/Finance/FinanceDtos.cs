@@ -86,7 +86,7 @@ public record PaymentJournalRowDto(
     Guid StudentId,
     string StudentName,
     Guid CourseEnrollmentId,
-    string CourseName,
+    string GroupName,
     IReadOnlyList<PaymentJournalCellDto> Cells);
 
 public record PaymentJournalDto(

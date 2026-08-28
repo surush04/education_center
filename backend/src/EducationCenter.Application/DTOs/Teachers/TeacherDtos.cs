@@ -11,10 +11,13 @@ public record TeacherDto(
     string? Phone,
     string? Subject,
     bool IsActive,
+    bool ShowOnWebsite,
     bool HasLogin,
     string? Username,
     bool CanManagePayments,
     IReadOnlyList<TeacherGroupDto> Groups);
+
+public record SetTeacherStatusDto(bool? IsActive, bool? ShowOnWebsite);
 
 public record TeacherGroupDto(
     Guid Id,

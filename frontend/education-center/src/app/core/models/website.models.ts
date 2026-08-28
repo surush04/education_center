@@ -15,10 +15,12 @@ export interface UpdateWebsiteSettingsRequest {
 export interface WebsiteTeacher {
   id: string;
   fullName: string;
+  centerName?: string;
   subject?: string;
   bio?: LocalizedField;
   experience?: LocalizedField;
   photoUrl?: string;
+  isActive: boolean;
   showOnWebsite: boolean;
   websiteDisplayOrder: number;
 }

@@ -19,13 +19,16 @@ public class ScheduleService : IScheduleService
 
     public async Task<IReadOnlyList<ScheduleCalendarEntryDto>> GetCalendarAsync(CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(_currentUser);
-        var groups = await _db.Groups
+        var centerId = CenterScope.GetFilterCenterId(_currentUser);
+        var groupQuery = _db.Groups
             .Include(g => g.Course)
             .Include(g => g.Teacher)
             .Include(g => g.Enrollments)
-            .Where(g => g.IsActive && !g.Course.IsArchived && g.Course.CenterId == centerId)
-            .ToListAsync(cancellationToken);
+            .Where(g => g.IsActive && !g.Course.IsArchived);
+        if (centerId.HasValue)
+            groupQuery = groupQuery.Where(g => g.Course.CenterId == centerId.Value);
+
+        var groups = await groupQuery.ToListAsync(cancellationToken);
 
         var entries = new List<ScheduleCalendarEntryDto>();
         foreach (var group in groups)

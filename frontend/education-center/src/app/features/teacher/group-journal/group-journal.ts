@@ -56,7 +56,7 @@ export class GroupJournalComponent implements OnInit {
   }
 
   get canEditAttendance(): boolean {
-    return !this.isAdmin && !this.journal?.isArchived;
+    return !this.journal?.isArchived;
   }
 
   get canAddStudent(): boolean {
@@ -81,11 +81,23 @@ export class GroupJournalComponent implements OnInit {
   }
 
   private pendingEditId: string | null = null;
+  private saveQueue: Promise<void> = Promise.resolve();
+
+  private applyJournal(data: GroupJournal): void {
+    const prevColumns = this.journal?.columns.length ?? 0;
+    this.journal = data;
+    if (data.columns.length > prevColumns) {
+      setTimeout(() => {
+        const wrap = document.querySelector('.ec-table-scroll');
+        if (wrap) wrap.scrollLeft = wrap.scrollWidth;
+      }, 50);
+    }
+  }
 
   load(): void {
     this.cabinetService.getGroupJournal(this.groupId).subscribe({
       next: data => {
-        this.journal = data;
+        this.applyJournal(data);
         if (this.pendingEditId) {
           const row = data.rows.find(r => r.enrollmentId === this.pendingEditId);
           if (row) this.openEdit(row);
@@ -94,6 +106,14 @@ export class GroupJournalComponent implements OnInit {
       },
       error: () => this.error = 'Журнал бор нашуд.'
     });
+  }
+
+  trackRow = (_: number, row: GroupJournalRow): string => row.enrollmentId;
+
+  trackCell = (_: number, cell: GroupJournalAttendanceCell): string => this.normalizeDateKey(cell.date);
+
+  private normalizeDateKey(value: string): string {
+    return value.slice(0, 10);
   }
 
   normalizeStatus(status?: AttendanceStatus | string | null): AttendanceStatus | undefined {
@@ -116,23 +136,32 @@ export class GroupJournalComponent implements OnInit {
     return this.normalizeStatus(cell.status) === undefined;
   }
 
-  setPresent(row: GroupJournalRow, cell: GroupJournalAttendanceCell): void {
-    if (!this.canEditAttendance || this.isPresent(cell)) return;
-    const date = cell.date.slice(0, 10);
-    const prevStatus = cell.status;
-    const prevNote = cell.note;
-    cell.status = AttendanceStatus.Present;
-    cell.note = undefined;
-    this.saveCell(row.enrollmentId, date, AttendanceStatus.Present, undefined, () => {
-      cell.status = prevStatus;
-      cell.note = prevNote;
-    });
+  cellValue(cell: GroupJournalAttendanceCell): string {
+    if (this.isPresent(cell)) return 'present';
+    if (this.isAbsent(cell)) return 'absent';
+    return '';
   }
 
-  setAbsent(row: GroupJournalRow, cell: GroupJournalAttendanceCell): void {
+  onCellSelect(row: GroupJournalRow, cell: GroupJournalAttendanceCell, value: string): void {
     if (!this.canEditAttendance) return;
-    this.reasonTarget = { enrollmentId: row.enrollmentId, date: cell.date.slice(0, 10), studentName: row.studentName };
-    this.reasonDraft = cell.note || '';
+    const date = this.normalizeDateKey(cell.date);
+    const previous = this.cellValue(cell);
+    if (value === previous) return;
+
+    if (value === '') {
+      this.enqueueSave({ enrollmentId: row.enrollmentId, date, clear: true });
+      return;
+    }
+
+    if (value === 'present') {
+      this.enqueueSave({ enrollmentId: row.enrollmentId, date, status: AttendanceStatus.Present });
+      return;
+    }
+
+    if (value === 'absent') {
+      this.reasonTarget = { enrollmentId: row.enrollmentId, date, studentName: row.studentName };
+      this.reasonDraft = cell.note || '';
+    }
   }
 
   applyPresetReason(reason: string): void {
@@ -140,27 +169,13 @@ export class GroupJournalComponent implements OnInit {
   }
 
   markAbsent(): void {
-    if (!this.reasonTarget || !this.journal) return;
-    const row = this.journal.rows.find(r => r.enrollmentId === this.reasonTarget!.enrollmentId);
-    const cell = row?.attendanceCells.find(c => c.date.slice(0, 10) === this.reasonTarget!.date);
-    const prevStatus = cell?.status;
-    const prevNote = cell?.note;
-    if (cell) {
-      cell.status = AttendanceStatus.Absent;
-      cell.note = this.reasonDraft.trim() || undefined;
-    }
-    this.saveCell(
-      this.reasonTarget.enrollmentId,
-      this.reasonTarget.date,
-      AttendanceStatus.Absent,
-      this.reasonDraft.trim() || undefined,
-      () => {
-        if (cell) {
-          cell.status = prevStatus;
-          cell.note = prevNote;
-        }
-      }
-    );
+    if (!this.reasonTarget) return;
+    this.enqueueSave({
+      enrollmentId: this.reasonTarget.enrollmentId,
+      date: this.reasonTarget.date,
+      status: AttendanceStatus.Absent,
+      note: this.reasonDraft.trim() || undefined
+    });
     this.reasonTarget = null;
     this.reasonDraft = '';
   }
@@ -168,32 +183,27 @@ export class GroupJournalComponent implements OnInit {
   cancelReason(): void {
     this.reasonTarget = null;
     this.reasonDraft = '';
+    this.load();
   }
 
-  saveCell(
-    enrollmentId: string,
-    date: string,
-    status: AttendanceStatus,
-    note?: string,
-    onError?: () => void
-  ): void {
-    this.cabinetService.saveJournalAttendanceCell(this.groupId, { enrollmentId, date, status, note }).subscribe({
-      next: () => {
-        this.message = '';
-        this.load();
-      },
-      error: () => {
-        this.error = 'Сабт нашуд.';
-        onError?.();
-      }
-    });
-  }
-
-  clearCell(enrollmentId: string, date: string): void {
-    this.cabinetService.saveJournalAttendanceCell(this.groupId, { enrollmentId, date, clear: true }).subscribe({
-      next: () => this.load(),
-      error: () => this.error = 'Сабт нашуд.'
-    });
+  private enqueueSave(request: import('../../../core/models/journal.models').SaveJournalAttendanceCellRequest): void {
+    this.error = '';
+    this.saveQueue = this.saveQueue
+      .then(() => new Promise<void>((resolve, reject) => {
+        this.cabinetService.saveJournalAttendanceCell(this.groupId, request).subscribe({
+          next: data => {
+            this.message = '';
+            this.applyJournal(data);
+            resolve();
+          },
+          error: () => {
+            this.error = 'Сабт нашуд.';
+            this.load();
+            reject();
+          }
+        });
+      }))
+      .catch(() => undefined);
   }
 
   openPayment(row: GroupJournalRow): void {

@@ -107,6 +107,8 @@ export interface Teacher {
 
   isActive: boolean;
 
+  showOnWebsite: boolean;
+
   hasLogin: boolean;
 
   username?: string;

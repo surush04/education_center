@@ -6,5 +6,12 @@
   th, td { text-align: center; white-space: nowrap; }
   .sticky { text-align: left; position: sticky; background: var(--ec-surface); z-index: 2; }
   .col-name { left: 0; min-width: 130px; }
-  .col-course { left: 130px; min-width: 140px; box-shadow: 4px 0 8px -4px rgba(20, 27, 45, 0.08); }
+  .col-group { left: 130px; min-width: 120px; }
+  .col-fee { left: 250px; min-width: 100px; box-shadow: 4px 0 8px -4px rgba(20, 27, 45, 0.08); }
+}
+
+.journal-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: #666;
 }

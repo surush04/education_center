@@ -10,8 +10,8 @@
 </div>
 
 <div class="ec-tabs">
-  <button [class.active]="activeTab === 'overview'" (click)="setTab('overview')">{{ 'finance.tab.overview' | t }}</button>
   <button [class.active]="activeTab === 'journal'" (click)="setTab('journal')">{{ 'finance.tab.journal' | t }}</button>
+  <button [class.active]="activeTab === 'overview'" (click)="setTab('overview')">{{ 'finance.tab.overview' | t }}</button>
   <button [class.active]="activeTab === 'transactions'" (click)="setTab('transactions')">{{ 'finance.tab.transactions' | t }}</button>
   <button [class.active]="activeTab === 'debts'" (click)="setTab('debts')">{{ 'finance.tab.debts' | t }}</button>
   <button [class.active]="activeTab === 'reports'" (click)="setTab('reports')">{{ 'finance.tab.reports' | t }}</button>

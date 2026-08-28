@@ -1,5 +1,15 @@
 .teachers-table .name { font-weight: 600; }
 
+.inactive-row { opacity: 0.55; }
+
+.toggle-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  user-select: none;
+}
+
 .role-badge {
   display: inline-block;
   background: var(--ec-primary-soft);

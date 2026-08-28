@@ -20,7 +20,7 @@ public class TeacherService : ITeacherService
 
     public async Task<IReadOnlyList<TeacherDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var teachers = await CenterScope.ApplyRequiredCenterFilter(
+        var teachers = await CenterScope.ApplyCenterFilter(
                 _db.Teachers,
                 _currentUser,
                 (q, centerId) => q.Where(t => t.CenterId == centerId))
@@ -107,18 +107,13 @@ public class TeacherService : ITeacherService
 
     public async Task AssignGroupsAsync(Guid teacherId, AssignTeacherGroupsDto dto, CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(_currentUser);
-        if (!await _db.Teachers.AnyAsync(t => t.Id == teacherId && t.CenterId == centerId, cancellationToken))
-            throw new InvalidOperationException("Teacher not found.");
-
-        await AssignGroupsInternalAsync(teacherId, centerId, dto.GroupIds, cancellationToken);
+        var teacher = await FindTeacherForWriteAsync(teacherId, cancellationToken);
+        await AssignGroupsInternalAsync(teacherId, teacher.CenterId, dto.GroupIds, cancellationToken);
     }
 
     public async Task SetPaymentAccessAsync(Guid teacherId, SetTeacherPaymentAccessDto dto, CancellationToken cancellationToken = default)
     {
-        var centerId = CenterScope.RequireScopedCenterId(_currentUser);
-        if (!await _db.Teachers.AnyAsync(t => t.Id == teacherId && t.CenterId == centerId, cancellationToken))
-            throw new InvalidOperationException("Teacher not found.");
+        await FindTeacherForWriteAsync(teacherId, cancellationToken);
 
         var account = await _db.UserAccounts.FirstOrDefaultAsync(u => u.TeacherId == teacherId, cancellationToken)
             ?? throw new InvalidOperationException("Teacher login not found.");
@@ -126,6 +121,22 @@ public class TeacherService : ITeacherService
         account.CanManagePayments = dto.CanManagePayments;
         account.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<TeacherDto> SetStatusAsync(Guid teacherId, SetTeacherStatusDto dto, CancellationToken cancellationToken = default)
+    {
+        var teacher = await FindTeacherForWriteAsync(teacherId, cancellationToken);
+
+        if (dto.IsActive.HasValue)
+            teacher.IsActive = dto.IsActive.Value;
+        if (dto.ShowOnWebsite.HasValue)
+            teacher.ShowOnWebsite = dto.ShowOnWebsite.Value;
+
+        teacher.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(cancellationToken);
+
+        return await GetTeacherDtoAsync(teacherId, cancellationToken)
+            ?? throw new InvalidOperationException("Teacher not found.");
     }
 
     public async Task<IReadOnlyList<TeacherCabinetGroupDto>> GetMyGroupsAsync(CancellationToken cancellationToken = default)
@@ -150,6 +161,23 @@ public class TeacherService : ITeacherService
             g.StartTime,
             g.EndTime,
             ScheduleHelper.FormatGroupLabel(g))).ToList();
+    }
+
+    private async Task<Teacher> FindTeacherForWriteAsync(Guid teacherId, CancellationToken cancellationToken)
+    {
+        var query = _db.Teachers.Where(t => t.Id == teacherId);
+        if (_currentUser.Role != UserRole.Owner)
+        {
+            var centerId = CenterScope.RequireScopedCenterId(_currentUser);
+            query = query.Where(t => t.CenterId == centerId);
+        }
+        else if (_currentUser.ActiveCenterId.HasValue)
+        {
+            query = query.Where(t => t.CenterId == _currentUser.ActiveCenterId.Value);
+        }
+
+        return await query.FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException("Teacher not found.");
     }
 
     private async Task AssignGroupsInternalAsync(
@@ -191,6 +219,7 @@ public class TeacherService : ITeacherService
         teacher.Phone,
         teacher.Subject,
         teacher.IsActive,
+        teacher.ShowOnWebsite,
         account is not null,
         account?.Username,
         account?.CanManagePayments ?? false,

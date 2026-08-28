@@ -63,27 +63,13 @@ public class GroupJournalService : IGroupJournalService
             .Where(a => a.GroupId == groupId)
             .ToListAsync(cancellationToken);
 
-        var maxFullyMarkedIndex = -1;
-        for (var i = 0; i < allScheduledDates.Count; i++)
-        {
-            if (IsDateFullyMarked(allScheduledDates[i], enrollmentIds, studentCount, attendanceRecords))
-                maxFullyMarkedIndex = i;
-        }
+        var allDates = new List<DateTime>(allScheduledDates);
+        ExtendScheduledDates(allDates, scheduledDays, startDate, MinVisibleColumns);
 
-        // Always show min 5 columns; when a column is fully marked, show one more empty column.
-        // Use max index (not consecutive) so clearing an earlier day does not hide later columns.
-        var visibleCount = Math.Max(MinVisibleColumns, maxFullyMarkedIndex + 2);
-        var allDates = allScheduledDates.ToList();
+        // When any student marks the last visible day, open one more empty day column.
+        var visibleCount = ComputeVisibleColumnCount(allDates, enrollmentIds, attendanceRecords);
         if (allDates.Count < visibleCount)
-        {
-            var cursor = allDates.Count > 0 ? allDates[^1].AddDays(1) : startDate;
-            while (allDates.Count < visibleCount)
-            {
-                var next = GetNextScheduledDate(scheduledDays, cursor);
-                allDates.Add(next);
-                cursor = next.AddDays(1);
-            }
-        }
+            ExtendScheduledDates(allDates, scheduledDays, startDate, visibleCount);
 
         var columns = allDates.Take(visibleCount).ToList();
         var columnDtos = columns.Select(d => new GroupJournalColumnDto(d, d.ToString("dd.MM"))).ToList();
@@ -143,24 +129,26 @@ public class GroupJournalService : IGroupJournalService
             rows);
     }
 
-    public async Task SaveAttendanceCellAsync(Guid groupId, SaveJournalAttendanceCellDto dto, CancellationToken cancellationToken = default)
+    public async Task<GroupJournalDto?> SaveAttendanceCellAsync(Guid groupId, SaveJournalAttendanceCellDto dto, CancellationToken cancellationToken = default)
     {
         await CenterScope.EnsureGroupAccessAsync(_db, _currentUser, groupId, cancellationToken);
 
-        var day = dto.Date.Date;
+        var day = NormalizeDate(dto.Date);
         var enrollment = await _db.CourseEnrollments
             .FirstOrDefaultAsync(e => e.Id == dto.EnrollmentId && e.GroupId == groupId, cancellationToken)
             ?? throw new InvalidOperationException("Invalid enrollment for this group.");
 
         var record = await _db.AttendanceRecords
-            .FirstOrDefaultAsync(a => a.CourseEnrollmentId == enrollment.Id && a.Date == day, cancellationToken);
+            .FirstOrDefaultAsync(a =>
+                a.CourseEnrollmentId == enrollment.Id &&
+                a.Date.Date == day, cancellationToken);
 
         if (dto.Clear)
         {
             if (record is not null)
                 _db.AttendanceRecords.Remove(record);
             await _db.SaveChangesAsync(cancellationToken);
-            return;
+            return await GetGroupJournalAsync(groupId, cancellationToken);
         }
 
         if (!dto.Status.HasValue)
@@ -188,6 +176,7 @@ public class GroupJournalService : IGroupJournalService
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+        return await GetGroupJournalAsync(groupId, cancellationToken);
     }
 
     public async Task UpdateEnrollmentJournalAsync(Guid enrollmentId, UpdateEnrollmentJournalDto dto, CancellationToken cancellationToken = default)
@@ -242,19 +231,49 @@ public class GroupJournalService : IGroupJournalService
         return from.Date;
     }
 
-    private static bool IsDateFullyMarked(
-        DateTime date,
+    private static void ExtendScheduledDates(
+        List<DateTime> dates,
+        HashSet<DayOfWeek> scheduledDays,
+        DateTime startDate,
+        int targetCount)
+    {
+        var cursor = dates.Count > 0 ? dates[^1].AddDays(1) : startDate;
+        while (dates.Count < targetCount)
+        {
+            var next = GetNextScheduledDate(scheduledDays, cursor);
+            dates.Add(next);
+            cursor = next.AddDays(1);
+        }
+    }
+
+    private static int ComputeVisibleColumnCount(
+        IReadOnlyList<DateTime> dates,
         IReadOnlyList<Guid> enrollmentIds,
-        int studentCount,
         IReadOnlyList<AttendanceRecord> records)
     {
-        if (studentCount == 0) return false;
-        var marked = records.Count(r =>
+        var maxMarkedIndex = -1;
+        for (var i = 0; i < dates.Count; i++)
+        {
+            if (HasAnyMarkOnDate(dates[i], enrollmentIds, records))
+                maxMarkedIndex = i;
+        }
+
+        // Min 5 columns; when any mark appears on the last visible day, show one more empty day.
+        return Math.Max(MinVisibleColumns, maxMarkedIndex + 2);
+    }
+
+    private static bool HasAnyMarkOnDate(
+        DateTime date,
+        IReadOnlyList<Guid> enrollmentIds,
+        IReadOnlyList<AttendanceRecord> records)
+    {
+        return records.Any(r =>
             r.Date.Date == date.Date &&
             enrollmentIds.Contains(r.CourseEnrollmentId) &&
             (r.Status == AttendanceStatus.Present || r.Status == AttendanceStatus.Absent));
-        return marked >= studentCount;
     }
+
+    private static DateTime NormalizeDate(DateTime value) => value.Date;
 
     private static string BuildPaymentDisplay(PaymentPeriod period) =>
         period.PaidAmount > 0
